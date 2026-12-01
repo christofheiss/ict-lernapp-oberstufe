@@ -1,0 +1,7 @@
+{
+  "name": "ictlernapp-servertests",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node sicherheit.test.mjs ../schema.sql" },
+  "devDependencies": { "@electric-sql/pglite": "0.2.17" }
+}

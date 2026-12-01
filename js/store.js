@@ -87,7 +87,7 @@
     return sitzung();
   }
 
-  function sitzung() {
+  async function sitzung() {
     const s = sessionLesen();
     if (!s) return null;
     const db = laden();
@@ -230,7 +230,13 @@
   }
 
   async function klassenAbgaben(klassencode) {
-    return laden().abgaben.filter((a) => a.klasse === klassencode).sort((a, b) => b.zeit - a.zeit);
+    return laden().abgaben.filter((a) => a.klasse === klassencode).sort((a, b) => b.zeit - a.zeit)
+      .map(({ data, ...rest }) => rest);
+  }
+
+  async function abgabeDaten(id) {
+    const a = laden().abgaben.find((x) => x.id === id);
+    return a ? a.data : null;
   }
 
   /* Demo-Klassen zum Ausprobieren (B- und E-Ansicht) */
@@ -245,11 +251,15 @@
     return db.klassen.DEMO;
   }
 
-  window.Store = {
-    // Der Server-Anschluss (Supabase) folgt, sobald das Projekt eingerichtet ist.
+  // Demo-Datenschicht. Welche Datenschicht gilt, entscheidet store-server.js (window.Store).
+  window.StoreDemo = {
     modus: "demo",
+    lehrerModus: "pin",
     login, sitzung, logout, fortschritt, schrittSpeichern, abgeben, meineAbgabe,
     lehrerHatPin, lehrerLogin, klassen, klasse, klasseErstellen, codesHinzufuegen,
-    niveauSetzen, schuelerEntfernen, klasseLoeschen, klassenFortschritt, klassenAbgaben, demoAnlegen,
+    niveauSetzen, schuelerEntfernen, klasseLoeschen, klassenFortschritt, klassenAbgaben, abgabeDaten, demoAnlegen,
   };
+  // Gemeinsame Hilfen für den Server-Modus
+  window.StoreHilfen = { neuerSchuelerCode, zufall, norm };
+  window.Store = window.StoreDemo;
 })();

@@ -76,7 +76,7 @@
     aktivesWidget = null;
     if ("speechSynthesis" in window) speechSynthesis.cancel();
 
-    S = Store.sitzung();
+    S = await Store.sitzung();
     const teile = (location.hash.replace(/^#\/?/, "") || "").split("/");
     if (!S && teile[0] !== "login") { location.hash = "#/login"; return; }
     if (S) F = await Store.fortschritt();
@@ -90,6 +90,27 @@
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
+
+  // Fehler beim Speichern/Laden (z. B. keine Verbindung) gut sichtbar melden
+  function meldung(text) {
+    let el = document.getElementById("meldung");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "meldung";
+      el.className = "meldung";
+      el.setAttribute("role", "alert");
+      document.body.appendChild(el);
+    }
+    el.innerHTML = `<span>⚠️ ${esc(text)}</span><button type="button" aria-label="Schliessen">✕</button>`;
+    el.querySelector("button").onclick = () => el.remove();
+    clearTimeout(meldung.t);
+    meldung.t = setTimeout(() => el.remove(), 8000);
+  }
+  window.addEventListener("unhandledrejection", (e) => {
+    const msg = (e.reason && e.reason.message) || "Unbekannter Fehler";
+    meldung(/Sitzung|angemeldet/i.test(msg) ? "Du wurdest abgemeldet. Bitte melde dich neu an." : "Nicht gespeichert: " + msg);
+  });
+
   document.getElementById("homeBtn").onclick = () => { location.hash = S ? "#/" : "#/login"; };
 
   /* ---------- Login ---------- */
@@ -105,22 +126,26 @@
           <p class="error" id="loginError" role="alert"></p>
           <button class="btn" type="submit">Los geht's</button>
         </form>
-        <details class="demo-box">
+        ${Store.modus === "demo" ? `<details class="demo-box">
           <summary>Nur ausprobieren (Demo)</summary>
           <p>Probiere die App ohne Klasse aus, mit dem Niveau B oder E.</p>
           <div class="actions">
             <button class="btn secondary" type="button" data-demo="TEST-B">Demo Niveau B</button>
             <button class="btn secondary" type="button" data-demo="TEST-E">Demo Niveau E</button>
           </div>
-        </details>
+        </details>` : ""}
         <p class="hint">Lehrperson? <a href="lehrer.html">Zur Lehrpersonen-Übersicht</a></p>
       </div>`;
     const err = document.getElementById("loginError");
     document.getElementById("loginForm").onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const knopf = e.target.querySelector("button[type=submit]");
+      knopf.disabled = true;
+      err.textContent = "";
       try { await Store.login(fd.get("klasse"), fd.get("code")); location.hash = "#/"; }
       catch (x) { err.textContent = x.message; }
+      finally { knopf.disabled = false; }
     };
     app.querySelectorAll("[data-demo]").forEach((b) => b.onclick = async () => {
       await Store.demoAnlegen();

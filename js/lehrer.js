@@ -10,11 +10,30 @@
   const schritteFuer = (kap, n) => kap.schritte.filter((s) => !s.nur || s.nur === n);
   const datum = (t) => t ? new Date(t).toLocaleString("de-CH", { dateStyle: "short", timeStyle: "short" }) : "–";
 
-  function angemeldet() { try { return sessionStorage.getItem("ictlernapp.lehrer") === "1"; } catch (e) { return window.__lehrer === true; } }
+  const EMAIL = Store.lehrerModus === "email";
+  // Link aus der E-Mail «Passwort zurücksetzen» (vor dem Laden von Supabase merken, das die Adresse leert)
+  let passwortNeu = /type=recovery/.test(location.hash);
+
+  async function angemeldet() {
+    if (EMAIL) return Store.lehrerAngemeldet();
+    try { return sessionStorage.getItem("ictlernapp.lehrer") === "1"; } catch (e) { return window.__lehrer === true; }
+  }
   function setAngemeldet() { try { sessionStorage.setItem("ictlernapp.lehrer", "1"); } catch (e) { window.__lehrer = true; } }
 
+  function kopf(an) {
+    const el = document.querySelector(".topbar .total");
+    el.innerHTML = `<a href="index.html">Zur SuS-Ansicht</a>${an && EMAIL ? ` <button type="button" class="link" id="abmelden">Abmelden</button>` : ""}`;
+    const b = document.getElementById("abmelden");
+    if (b) b.onclick = async () => { await Store.lehrerLogout(); location.hash = ""; route(); };
+  }
+
   async function route() {
-    if (!angemeldet()) return zeigePin();
+    let an;
+    try { an = await angemeldet(); }
+    catch (e) { app.innerHTML = `<div class="login card"><h1>Keine Verbindung</h1><p class="error">${esc(e.message)}</p></div>`; return; }
+    kopf(an);
+    if (!an) return EMAIL ? zeigeEmailLogin() : zeigePin();
+    if (passwortNeu) return zeigeNeuesPasswort();
     const t = (location.hash.replace(/^#\/?/, "") || "").split("/");
     if (t[0] === "klasse" && t[2] === "sus") return zeigeSus(t[1], decodeURIComponent(t[3]));
     if (t[0] === "klasse") return zeigeKlasse(t[1]);
@@ -43,6 +62,61 @@
       const err = document.getElementById("pinErr");
       if (neu && fd.get("pin") !== fd.get("pin2")) { err.textContent = "Die PINs stimmen nicht überein."; return; }
       try { await Store.lehrerLogin(fd.get("pin")); setAngemeldet(); route(); }
+      catch (x) { err.textContent = x.message; }
+    };
+  }
+
+  /* ---------- Anmeldung mit E-Mail (Server-Modus) ---------- */
+  function zeigeEmailLogin() {
+    app.innerHTML = `
+      <div class="login card">
+        <h1>Lehrpersonen-Bereich</h1>
+        <p class="lead">Melde dich mit deinem Lehrpersonen-Konto an.</p>
+        <form id="loginForm">
+          <label>E-Mail <input type="email" name="email" required autocomplete="username"></label>
+          <label>Passwort <input type="password" name="pw" required autocomplete="current-password"></label>
+          <p class="error" id="err" role="alert"></p>
+          <button class="btn" type="submit">Anmelden</button>
+        </form>
+        <p class="hint"><button type="button" class="link" id="vergessen">Passwort vergessen?</button></p>
+      </div>`;
+    const form = document.getElementById("loginForm");
+    const err = document.getElementById("err");
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const knopf = form.querySelector("button[type=submit]");
+      knopf.disabled = true; err.textContent = "";
+      try { await Store.lehrerLoginEmail(form.email.value, form.pw.value); route(); }
+      catch (x) { err.textContent = x.message; }
+      finally { knopf.disabled = false; }
+    };
+    document.getElementById("vergessen").onclick = async () => {
+      if (!form.email.value) { err.textContent = "Gib zuerst deine E-Mail-Adresse ein."; return; }
+      try {
+        await Store.passwortZuruecksetzen(form.email.value);
+        err.textContent = "";
+        form.insertAdjacentHTML("afterend", `<p class="hint">Falls es ein Konto mit dieser Adresse gibt, kommt gleich eine E-Mail mit einem Link.</p>`);
+      } catch (x) { err.textContent = x.message; }
+    };
+  }
+
+  function zeigeNeuesPasswort() {
+    app.innerHTML = `
+      <div class="login card">
+        <h1>Neues Passwort</h1>
+        <form id="pwForm">
+          <label>Neues Passwort (mind. 10 Zeichen) <input type="password" name="pw" minlength="10" required autocomplete="new-password"></label>
+          <label>Wiederholen <input type="password" name="pw2" minlength="10" required autocomplete="new-password"></label>
+          <p class="error" id="err" role="alert"></p>
+          <button class="btn" type="submit">Speichern</button>
+        </form>
+      </div>`;
+    const form = document.getElementById("pwForm");
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const err = document.getElementById("err");
+      if (form.pw.value !== form.pw2.value) { err.textContent = "Die Passwörter stimmen nicht überein."; return; }
+      try { await Store.passwortSetzen(form.pw.value); passwortNeu = false; location.hash = "#/"; route(); }
       catch (x) { err.textContent = x.message; }
     };
   }
@@ -146,7 +220,7 @@
           const c = kapitelById(a.kapitel);
           return `<tr><td><code>${esc(a.schueler)}</code></td><td>${c ? `${c.stufe}.${c.nr} ${esc(c.titel)}` : esc(a.kapitel)}</td>
             <td>${esc(a.name)} <small>(${Math.round(a.groesse / 1024)} KB)</small></td><td><small>${datum(a.zeit)}</small></td>
-            <td><a class="btn secondary small" href="${a.data}" download="${esc(a.schueler + "_" + a.name)}">Herunterladen</a></td></tr>`;
+            <td><button type="button" class="btn secondary small" data-abgabe="${esc(a.id)}" data-datei="${esc(a.schueler + "_" + a.name)}">Herunterladen</button></td></tr>`;
         }).join("")}</tbody></table></div>` : `<p class="hint">Noch keine Abgaben.</p>`}
 
       <section class="print-only" id="druck">
@@ -161,6 +235,19 @@
     document.getElementById("klNiveau").onchange = async (e) => { await Store.niveauSetzen(code, null, e.target.value); zeigeKlasse(code); };
     app.querySelectorAll("select[data-sus]").forEach((sel) => sel.onchange = async () => { await Store.niveauSetzen(code, sel.dataset.sus, sel.value); zeigeKlasse(code); });
     document.getElementById("drucken").onclick = () => window.print();
+    app.querySelectorAll("[data-abgabe]").forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      try {
+        const data = await Store.abgabeDaten(b.dataset.abgabe);
+        if (!data) throw new Error("Datei nicht gefunden.");
+        const blob = await (await fetch(data)).blob();
+        const url = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement("a"), { href: url, download: b.dataset.datei });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      } catch (x) { alert("Download nicht möglich: " + x.message); }
+      finally { b.disabled = false; }
+    });
     document.getElementById("mehr").onclick = async () => {
       const n = Number(prompt("Wie viele Codes hinzufügen?", "1"));
       if (n > 0 && n <= 40) { await Store.codesHinzufuegen(code, n); zeigeKlasse(code); }

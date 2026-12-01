@@ -45,20 +45,30 @@ Das Niveau wird von der Lehrperson pro Klasse festgelegt und kann **pro SuS** ü
 
 - SuS melden sich mit **Klassencode + Pseudonym-Code** an (z. B. `7K4PX` + `FUCHS-27`). Es werden **keine Namen** gespeichert.
 - Die Zuordnung Code → Name steht nur auf der ausgedruckten Codeliste der Lehrperson.
-- Es gibt keine Tracker und keine Werbung. Externe Inhalte werden nur geladen, wenn sie gebraucht werden: Python (Pyodide von cdn.jsdelivr.net) im Kapitel 9.1.
+- Es gibt keine Tracker und keine Werbung. Externe Inhalte werden nur geladen, wenn sie gebraucht werden: Python (Pyodide von cdn.jsdelivr.net) im Kapitel 9.1 und im Server-Modus die Supabase-Bibliothek auf der Lehrpersonen-Seite.
 
 ## Betrieb
 
-### Demo-Modus (aktuell)
+Die App erkennt den Modus selbst an `js/config.js`:
+
+### Demo-Modus (`SUPABASE_URL` leer)
 
 Ohne Server speichert die App alles **im Browser des Geräts**. Das eignet sich zum Ausprobieren und für feste Geräte pro SuS.
-Die Lehrpersonen-Übersicht (`lehrer.html`) sieht nur, was im selben Browser passiert ist.
+Die Lehrpersonen-Übersicht (`lehrer.html`, mit PIN) sieht nur, was im selben Browser passiert ist.
 
-### Schulbetrieb mit Server (nächster Schritt)
+### Schulbetrieb mit Server (`SUPABASE_URL` eingetragen)
 
-Damit SuS auf eigenen Geräten arbeiten und die Lehrperson alles zentral sieht, wird ein Supabase-Projekt
-(Gratis-Stufe, Serverstandort EU) angebunden. Die Datenschicht `js/store.js` ist dafür vorbereitet:
-Alle Funktionen sind asynchron und können ohne Änderungen an der Oberfläche auf den Server umgestellt werden.
+SuS arbeiten auf beliebigen Geräten und melden sich mit Klassencode und Pseudonym an.
+Die Lehrperson meldet sich mit E-Mail und Passwort an und sieht Fortschritt und Abgaben aller ihrer Klassen.
+Daten liegen in einem Supabase-Projekt (Gratis-Stufe, Serverstandort Schweiz/EU).
+
+➡️ **Anleitung:** [server/EINRICHTEN.md](server/EINRICHTEN.md)
+
+Die Zugriffsregeln der Datenbank werden mit automatischen Tests geprüft:
+
+```bash
+cd server/tests && npm install && npm test
+```
 
 ## Lokal starten
 
@@ -87,8 +97,9 @@ Schritt-Typen: `lesen`, `uebung` (Widgets in `js/uebungen.js`), `quiz`, `auftrag
 index.html               SuS-Ansicht
 lehrer.html              Lehrpersonen-Übersicht
 css/style.css            Gestaltung (hell/dunkel, Handy-tauglich)
-js/config.js             Einstellungen (Server später hier eintragen)
-js/store.js              Datenschicht (Demo: Browser-Speicher)
+js/config.js             Einstellungen (Server-Adresse und Schlüssel)
+js/store.js              Datenschicht Demo-Modus (Browser-Speicher)
+js/store-server.js       Datenschicht Server-Modus (Supabase)
 js/app.js                SuS-Ansicht: Login, Bände, Kapitel, Schritte
 js/lehrer.js             Klassen, Codes, Niveau, Fortschritt, Abgaben
 js/uebungen.js           Interaktive Übungen
@@ -96,4 +107,7 @@ js/python.js             Python im Browser (Pyodide)
 js/kapitel/              Kapitelübersicht und Kapitelinhalte
 uebungsdateien/          Dateien zum Herunterladen (z. B. Excel)
 tools/                   Skript, das die Übungsdateien erzeugt
+server/schema.sql        Datenbank, Zugriffsregeln und Funktionen (Supabase)
+server/EINRICHTEN.md     Schritt-für-Schritt-Anleitung für den Server
+server/tests/            Sicherheitstests für die Datenbank
 ```

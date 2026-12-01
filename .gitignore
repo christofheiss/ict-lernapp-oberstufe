@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 ~$*
 SO_DE_Modul_MI*.pdf
+node_modules/
+package-lock.json

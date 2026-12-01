@@ -280,6 +280,14 @@ textarea.code { width: 100%; font: 15px/1.5 ui-monospace, Menlo, monospace; padd
 .sus-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
 .selbst { margin: 0; padding-left: 18px; }
 
+.meldung {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 50;
+  display: flex; gap: 12px; align-items: center; max-width: calc(100% - 32px);
+  background: var(--bad-soft); color: var(--text); border: 1px solid var(--bad); border-radius: 12px;
+  padding: 10px 14px; box-shadow: var(--shadow);
+}
+.meldung button { background: none; border: 0; color: var(--text); font-size: 1rem; }
+
 .print-only { display: none; }
 @media print {
   body * { visibility: hidden; }
