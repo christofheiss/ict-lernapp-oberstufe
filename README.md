@@ -1,6 +1,8 @@
 # ICT-Lernapp Oberstufe
 
 Lern-App für **Informatische Bildung** im Zyklus 3 (7.–9. Klasse) nach dem **Lehrplan für die Volksschule Kanton Solothurn** (entspricht «Medien und Informatik» im Lehrplan 21).
+
+**Online:** <https://christofheiss.github.io/ict-lernapp-oberstufe/> (SuS) · <https://christofheiss.github.io/ict-lernapp-oberstufe/lehrer.html> (Lehrperson)
 Der Aufbau orientiert sich an *Connected*, aber mit eigenen Themen: pro Klasse ein Band mit sechs Kapiteln.
 Jedes Kapitel baut gezielt Kompetenzen aus IB.1 (Medien), IB.2 (Informatik) und den Anwendungskompetenzen auf.
 

@@ -36,7 +36,7 @@ Mit diesem Konto meldest du dich später in `lehrer.html` an. Weitere Lehrperson
 
 Sobald die App online ist (siehe unten «Hosting»):
 
-- **Authentication** → **URL Configuration** → **Site URL** = Adresse von `lehrer.html`, z. B. `https://….github.io/ict-lernapp-oberstufe/lehrer.html`
+- **Authentication** → **URL Configuration** → **Site URL** = Adresse von `lehrer.html`, `https://christofheiss.github.io/ict-lernapp-oberstufe/lehrer.html`
 
 ## 6. Zugangsdaten an Claude geben
 
