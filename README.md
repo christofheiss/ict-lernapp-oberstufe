@@ -41,8 +41,17 @@ In `lehrer.html` gibt es zu jedem ausgearbeiteten Kapitel einen Lehrpersonen-Kom
 - **Lösungen**: Quiz (automatisch aus den Kapiteldaten), Übungen, Musterlösungen Python, Excel-Resultate, Bewertungshilfen
 - **Präsentieren**: Folien für den Beamer im Vollbild, mit interaktiven Übungen, Notizen und Umschalten B/E
 
-Jeder Reiter lässt sich drucken. Die Inhalte stehen in `js/kapitel/lehrer-X-Y.js` und werden nur auf der Lehrpersonen-Seite geladen.
-Da das Repository öffentlich ist, sind sie aber auf GitHub einsehbar.
+Jeder Reiter lässt sich drucken.
+
+**Die Lehrpersonen-Inhalte (inkl. Lösungen) sind nicht im öffentlichen Repository.** Sie liegen in der Datenbank-Tabelle
+`lehrer_inhalte`, die nur angemeldete Lehrpersonen lesen können. Die bearbeitbaren Quellen liegen lokal im Ordner
+`privat/kapitel/lehrer-X-Y.js` (per `.gitignore` ausgeschlossen, auf OneDrive gesichert). Nach einer Änderung:
+
+```bash
+node tools/lehrer-inhalte-export.cjs
+```
+
+Das Skript erzeugt `privat/lehrer-inhalte.sql` (im Supabase SQL Editor ausführen) und `privat/lehrer-inhalte.js` (für den Demo-Modus lokal).
 
 ## Kapitelübersicht
 
@@ -121,9 +130,10 @@ js/lehrer.js             Klassen, Codes, Niveau, Fortschritt, Abgaben
 js/lehrer-kapitel.js     Lehrpersonen-Kommentar und Präsentationsmodus
 js/uebungen.js           Interaktive Übungen
 js/python.js             Python im Browser (Pyodide)
-js/kapitel/              Kapitelübersicht, Kapitelinhalte (kapitel-X-Y.js) und Kommentare (lehrer-X-Y.js)
+js/kapitel/              Kapitelübersicht und Kapitelinhalte (kapitel-X-Y.js)
+privat/                  NICHT im Repo: Lehrpersonen-Inhalte und Lösungen (Quelle für die Datenbank)
 uebungsdateien/          Dateien zum Herunterladen (z. B. Excel)
-tools/                   Skript, das die Übungsdateien erzeugt
+tools/                   Übungsdateien erzeugen, Lehrpersonen-Inhalte exportieren
 server/schema.sql        Datenbank, Zugriffsregeln und Funktionen (Supabase)
 server/EINRICHTEN.md     Schritt-für-Schritt-Anleitung für den Server
 server/tests/            Sicherheitstests für die Datenbank

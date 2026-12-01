@@ -281,13 +281,20 @@
     return a ? a.data : null;
   }
 
+  // Lehrpersonen-Kommentar, Lösungen und Folien: nur für angemeldete Lehrpersonen lesbar
+  async function lehrerInhalte() {
+    const sb = await client();
+    const rows = pruefe(await sb.from("lehrer_inhalte").select("kapitel,daten"));
+    return Object.fromEntries(rows.map((r) => [r.kapitel, r.daten]));
+  }
+
   window.StoreServer = {
     modus: "server",
     lehrerModus: "email",
     login, sitzung, logout, fortschritt, schrittSpeichern, abgeben, meineAbgabe,
     lehrerAngemeldet, lehrerLoginEmail, lehrerLogout, passwortZuruecksetzen, passwortSetzen,
     klassen, klasse, klasseErstellen, codesHinzufuegen, niveauSetzen, schuelerEntfernen, klasseLoeschen,
-    klassenFortschritt, klassenAbgaben, abgabeDaten,
+    klassenFortschritt, klassenAbgaben, abgabeDaten, lehrerInhalte,
   };
   window.Store = window.StoreServer;
 })();

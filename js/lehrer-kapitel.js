@@ -21,12 +21,44 @@
     ["didaktik", "Didaktik & Differenzierung"], ["loesungen", "Lösungen"], ["folien", "Präsentieren"],
   ];
 
+  /* ---------- Inhalte laden (Datenbank bzw. lokal im Demo-Modus) ---------- */
+  let geladen = null;
+  function inhalteLaden() {
+    if (!geladen) {
+      geladen = Store.lehrerInhalte().then((alle) => {
+        Object.entries(alle || {}).forEach(([id, d]) => {
+          const kap = kapitelById(id);
+          if (!kap || !d || !d.lehrer) return;
+          kap.lehrer = d.lehrer;
+          // Python-Musterlösungen an die Aufgaben hängen
+          (kap.schritte || []).filter((s) => s.typ === "python").forEach((s) => s.aufgaben.forEach((a) => {
+            const l = d.python && d.python[a.id];
+            if (l) { a.loesung = l.loesung; a.loesungNotiz = l.loesungNotiz; }
+          }));
+        });
+      }).catch((e) => { geladen = null; throw e; });
+    }
+    return geladen;
+  }
+
+  async function mitInhalten(app, fn) {
+    app.innerHTML = `<p class="hint">⏳ Inhalte werden geladen …</p>`;
+    try { await inhalteLaden(); }
+    catch (e) { app.innerHTML = `<div class="card"><h2>Inhalte nicht verfügbar</h2><p class="error">${esc(e.message)}</p></div>`; return; }
+    fn();
+  }
+
   /* ---------- Themenübersicht ---------- */
-  function zeigeUebersicht(app, stufe) {
+  function zeigeUebersicht(app, stufe) { return mitInhalten(app, () => uebersichtZeichnen(app, stufe)); }
+  function uebersichtZeichnen(app, stufe) {
+    const leer = !KAPITEL.some((k) => k.lehrer);
     const liste = KAPITEL.filter((k) => k.stufe === stufe);
     app.innerHTML = `
       <h1>Themen & Unterricht</h1>
       <p class="lead">Hintergrundwissen, Planung, Lösungen und Folien zu jedem Kapitel.</p>
+      ${leer ? `<div class="hinweis-box">ℹ️ Die Lehrpersonen-Inhalte liegen geschützt in der Datenbank. ${Store.modus === "demo"
+        ? "Im Demo-Modus sind sie nur verfügbar, wenn die Datei <code>privat/lehrer-inhalte.js</code> lokal vorhanden ist."
+        : "Es wurden noch keine Inhalte hochgeladen (siehe server/EINRICHTEN.md)."}</div>` : ""}
       <div class="tabs">${[7, 8, 9].map((s) => `<a class="tab" aria-selected="${s === stufe}" href="#/themen/${s}">${s}. Klasse</a>`).join("")}</div>
       <div class="grid">${liste.map((k) => {
         const bereit = !!k.lehrer;
@@ -40,7 +72,8 @@
   }
 
   /* ---------- Kapitel-Kommentar ---------- */
-  function zeigeKapitel(app, id, tab) {
+  function zeigeKapitel(app, id, tab) { return mitInhalten(app, () => kapitelZeichnen(app, id, tab)); }
+  function kapitelZeichnen(app, id, tab) {
     const kap = kapitelById(id);
     if (!kap || !kap.lehrer) { location.hash = "#/themen/7"; return; }
     const L = kap.lehrer;

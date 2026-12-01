@@ -268,3 +268,18 @@ revoke all on public.klassen, public.schueler, public.fortschritt, public.abgabe
 grant select, insert, update, delete on public.klassen, public.schueler to authenticated;
 grant select on public.fortschritt to authenticated;
 grant select, delete on public.abgaben to authenticated;
+
+-- ---------- Lehrpersonen-Inhalte (Kommentar, Lösungen, Folien) ----------
+-- Nur für angemeldete Lehrpersonen lesbar. Geschrieben wird ausschliesslich
+-- über den SQL Editor (Skript aus tools/lehrer-inhalte-export.cjs), nicht über die App.
+
+create table if not exists public.lehrer_inhalte (
+  kapitel      text primary key,
+  daten        jsonb not null,
+  aktualisiert timestamptz not null default now()
+);
+alter table public.lehrer_inhalte enable row level security;
+drop policy if exists lehrer_inhalte_lesen on public.lehrer_inhalte;
+create policy lehrer_inhalte_lesen on public.lehrer_inhalte for select to authenticated using (true);
+revoke all on public.lehrer_inhalte from anon, authenticated;
+grant select on public.lehrer_inhalte to authenticated;

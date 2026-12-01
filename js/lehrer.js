@@ -26,7 +26,7 @@
     el.innerHTML = `${an ? `<nav class="lehrer-nav"><a href="#/" class="${bereich === "klassen" ? "aktiv" : ""}">Klassen</a><a href="#/themen/7" class="${bereich === "themen" ? "aktiv" : ""}">Themen & Unterricht</a></nav>` : ""}
       <a href="index.html">Zur SuS-Ansicht</a>${an && EMAIL ? ` <button type="button" class="link" id="abmelden">Abmelden</button>` : ""}`;
     const b = document.getElementById("abmelden");
-    if (b) b.onclick = async () => { await Store.lehrerLogout(); location.hash = ""; route(); };
+    if (b) b.onclick = async () => { await Store.lehrerLogout(); location.replace("lehrer.html"); }; // neu laden: geladene Inhalte aus dem Speicher entfernen
   }
 
   async function route() {

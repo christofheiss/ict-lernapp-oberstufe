@@ -75,3 +75,12 @@ Die App ist eine einfache Webseite und braucht ein Webhosting. Gratis-Möglichke
   Alle weiteren Zugriffe laufen über Datenbankfunktionen (`sus_*`), die das Token prüfen. Auf die Tabellen selbst haben SuS keinen Zugriff.
 - **Lehrpersonen** melden sich mit Supabase Auth an. Row Level Security beschränkt alle Tabellen auf die eigenen Klassen.
 - **Abgaben** werden in der Tabelle `abgaben` gespeichert (max. 5 MB pro Datei).
+
+## Lehrpersonen-Inhalte (Kommentar, Lösungen, Folien)
+
+Diese Inhalte sind nicht im öffentlichen Repository, sondern nur in der Tabelle `lehrer_inhalte`.
+Lesen dürfen sie nur angemeldete Lehrpersonen, ändern kann man sie nur über den SQL Editor.
+
+1. Quellen bearbeiten: `privat/kapitel/lehrer-X-Y.js` (nur lokal vorhanden)
+2. `node tools/lehrer-inhalte-export.cjs` ausführen
+3. Inhalt von `privat/lehrer-inhalte.sql` im SQL Editor ausführen (überschreibt die bisherigen Inhalte)

@@ -239,6 +239,18 @@
     return a ? a.data : null;
   }
 
+  // Lehrpersonen-Inhalte im Demo-Modus: nur lokal vorhanden (privat/lehrer-inhalte.js, nicht im Git-Repo)
+  function lehrerInhalte() {
+    if (window.LEHRER_INHALTE_LOKAL) return Promise.resolve(window.LEHRER_INHALTE_LOKAL);
+    return new Promise((ok) => {
+      const s = document.createElement("script");
+      s.src = "privat/lehrer-inhalte.js";
+      s.onload = () => ok(window.LEHRER_INHALTE_LOKAL || {});
+      s.onerror = () => ok({});
+      document.head.appendChild(s);
+    });
+  }
+
   /* Demo-Klassen zum Ausprobieren (B- und E-Ansicht) */
   async function demoAnlegen() {
     const db = laden();
@@ -258,6 +270,7 @@
     login, sitzung, logout, fortschritt, schrittSpeichern, abgeben, meineAbgabe,
     lehrerHatPin, lehrerLogin, klassen, klasse, klasseErstellen, codesHinzufuegen,
     niveauSetzen, schuelerEntfernen, klasseLoeschen, klassenFortschritt, klassenAbgaben, abgabeDaten, demoAnlegen,
+    lehrerInhalte,
   };
   // Gemeinsame Hilfen für den Server-Modus
   window.StoreHilfen = { neuerSchuelerCode, zufall, norm };

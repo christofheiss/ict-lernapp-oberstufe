@@ -6,3 +6,6 @@ __pycache__/
 SO_DE_Modul_MI*.pdf
 node_modules/
 package-lock.json
+
+# Lehrpersonen-Inhalte (Lösungen) liegen nur lokal und in der Datenbank
+privat/

@@ -85,5 +85,16 @@ check("Nach Abmelden ist Token ungültig", !!r.error);
 r = await als("authenticated", A, "delete from klassen where code='7ABCD'");
 r = await db.query("select (select count(*) from schueler) s, (select count(*) from fortschritt) f, (select count(*) from abgaben) a");
 check("Klasse löschen entfernt alle Daten", Number(r.rows[0].s) + Number(r.rows[0].f) + Number(r.rows[0].a) === 0, JSON.stringify(r.rows[0]));
+
+// Lehrpersonen-Inhalte (Lösungen): nur angemeldete Lehrpersonen dürfen lesen, niemand darf über die App schreiben
+await db.exec(`insert into lehrer_inhalte (kapitel, daten) values ('7-2', '{"loesung":"geheim"}')`);
+r = await als("anon", null, "select * from lehrer_inhalte");
+check("Anonym: Lösungen nicht lesbar", !!r.error || r.rows.length === 0, r.error);
+r = await als("authenticated", A, "select daten from lehrer_inhalte");
+check("Lehrperson: Lösungen lesbar", r.rows?.[0]?.daten?.loesung === "geheim", r.error);
+r = await als("authenticated", A, "update lehrer_inhalte set daten = '{}'");
+check("Lehrperson kann Lösungen nicht ändern", !!r.error, r.error);
+r = await als("authenticated", B, "insert into lehrer_inhalte (kapitel, daten) values ('x', '{}')");
+check("Lehrperson kann keine Inhalte einfügen", !!r.error, r.error);
 console.log(`\n${ok} ok, ${fail} fehlgeschlagen`);
 process.exit(fail ? 1 : 0);
