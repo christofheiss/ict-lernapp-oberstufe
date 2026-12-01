@@ -288,6 +288,47 @@ textarea.code { width: 100%; font: 15px/1.5 ui-monospace, Menlo, monospace; padd
 }
 .meldung button { background: none; border: 0; color: var(--text); font-size: 1rem; }
 
+/* ---------- Lehrperson: Themen & Unterricht ---------- */
+.lehrer-nav { display: flex; gap: 4px; margin-right: 8px; }
+.lehrer-nav a { text-decoration: none; color: var(--muted); font-weight: 600; padding: 6px 12px; border-radius: 99px; }
+.lehrer-nav a.aktiv { background: var(--accent-soft); color: var(--accent); }
+.lk-tabs .tab { font-size: .9rem; padding: 6px 14px; }
+.lehrer-kommentar .card + .card, .lehrer-kommentar .grid2 + .card, .lehrer-kommentar .card + .grid2 { margin-top: 14px; }
+.lehrer-kommentar ul, .lehrer-kommentar ol { padding-left: 20px; }
+.lehrer-kommentar li { margin-bottom: 6px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+.niveau-karte-B { border-top: 4px solid var(--niveau-b); }
+.niveau-karte-E { border-top: 4px solid var(--niveau-e); }
+table.vergleich { width: 100%; border-collapse: collapse; font-size: .93rem; }
+table.vergleich th, table.vergleich td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+.table-wrap.flat { border: 0; }
+.matrix.planung td.wrap { white-space: normal; min-width: 260px; }
+.matrix.planung td { vertical-align: top; }
+.loesung-liste li { margin-bottom: 12px; }
+.loesung { color: var(--ok); font-weight: 600; margin-top: 2px; }
+.py-loesung + .py-loesung { margin-top: 16px; }
+.folien-liste { list-style: none; padding: 0; display: grid; gap: 8px; }
+.folien-liste .card + .card { margin-top: 0; }
+.folie-mini { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.folie-mini p { margin: 4px 0 0; }
+
+/* Präsentationsmodus */
+.praes { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; overflow: auto; }
+.praes-folie { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 32px 40px; font-size: clamp(1.1rem, 1.8vw, 1.6rem); }
+.praes-kopf { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin-bottom: 24px; }
+.praes h1 { font-size: clamp(1.8rem, 3.6vw, 3rem); margin-bottom: 24px; }
+.praes-text p { margin: 0 0 .8em; }
+.praes-text ul { padding-left: 1.2em; }
+.praes-text li { margin-bottom: .4em; }
+.praes-text .gross { font-size: 1.6em; }
+.praes-text table.mini th, .praes-text table.mini td { padding: 8px 16px; font-size: 1.1em; }
+.praes-text .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.praes-text .frage { background: var(--warn-soft); border-radius: 12px; padding: 14px 18px; margin-top: 18px; }
+.praes-widget { font-size: 1rem; margin-top: 12px; }
+.praes-notiz { background: var(--warn-soft); padding: 12px 40px; font-size: 1rem; }
+.praes-leiste { display: flex; justify-content: center; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--surface); }
+.praes-leiste button { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 10px; padding: 8px 16px; font-weight: 600; }
+
 .print-only { display: none; }
 @media print {
   body * { visibility: hidden; }
@@ -298,6 +339,15 @@ textarea.code { width: 100%; font: 15px/1.5 ui-monospace, Menlo, monospace; padd
   .druck-tabelle td:last-child { width: 50%; }
   .kaertchen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; break-before: page; }
   .kaertchen div { border: 1px dashed #000; padding: 12px; font-size: 12pt; }
+}
+
+/* Lehrerkommentar drucken: nur den aktuellen Reiter */
+@media print {
+  body.druck-kommentar .lehrer-kommentar, body.druck-kommentar .lehrer-kommentar * { visibility: visible; }
+  body.druck-kommentar .lehrer-kommentar { position: absolute; left: 0; top: 0; width: 100%; color: #000; }
+  body.druck-kommentar .card { box-shadow: none; border: 1px solid #999; break-inside: avoid; background: #fff; }
+  body.druck-kommentar .table-wrap { overflow: visible; }
+  body.druck-kommentar .btn { display: none; }
 }
 
 @media (max-width: 520px) {

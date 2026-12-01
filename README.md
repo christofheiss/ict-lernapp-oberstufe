@@ -30,6 +30,20 @@ Das Niveau wird von der Lehrperson pro Klasse festgelegt und kann **pro SuS** ü
 5. **Auftrag**: Arbeit ausserhalb der App (Partnerarbeit, Word/Excel/PowerPoint) mit Checkliste und Abgabe
 6. **Lernkontrolle**: «Ich kann …»-Selbsteinschätzung
 
+### Für die Lehrperson: «Themen & Unterricht»
+
+In `lehrer.html` gibt es zu jedem ausgearbeiteten Kapitel einen Lehrpersonen-Kommentar:
+
+- **Überblick**: Ziel, Kompetenzen B und E nebeneinander, Schritte in der App
+- **Hintergrundwissen**: Sachinformation zum Thema
+- **Unterrichtsplanung**: Ablauf in Lektionen à 45 Minuten
+- **Didaktik & Differenzierung**: typische Fehlvorstellungen, Hinweise für B und E, Tipps
+- **Lösungen**: Quiz (automatisch aus den Kapiteldaten), Übungen, Musterlösungen Python, Excel-Resultate, Bewertungshilfen
+- **Präsentieren**: Folien für den Beamer im Vollbild, mit interaktiven Übungen, Notizen und Umschalten B/E
+
+Jeder Reiter lässt sich drucken. Die Inhalte stehen in `js/kapitel/lehrer-X-Y.js` und werden nur auf der Lehrpersonen-Seite geladen.
+Da das Repository öffentlich ist, sind sie aber auf GitHub einsehbar.
+
 ## Kapitelübersicht
 
 | | 7. Klasse | 8. Klasse | 9. Klasse |
@@ -104,9 +118,10 @@ js/store.js              Datenschicht Demo-Modus (Browser-Speicher)
 js/store-server.js       Datenschicht Server-Modus (Supabase)
 js/app.js                SuS-Ansicht: Login, Bände, Kapitel, Schritte
 js/lehrer.js             Klassen, Codes, Niveau, Fortschritt, Abgaben
+js/lehrer-kapitel.js     Lehrpersonen-Kommentar und Präsentationsmodus
 js/uebungen.js           Interaktive Übungen
 js/python.js             Python im Browser (Pyodide)
-js/kapitel/              Kapitelübersicht und Kapitelinhalte
+js/kapitel/              Kapitelübersicht, Kapitelinhalte (kapitel-X-Y.js) und Kommentare (lehrer-X-Y.js)
 uebungsdateien/          Dateien zum Herunterladen (z. B. Excel)
 tools/                   Skript, das die Übungsdateien erzeugt
 server/schema.sql        Datenbank, Zugriffsregeln und Funktionen (Supabase)

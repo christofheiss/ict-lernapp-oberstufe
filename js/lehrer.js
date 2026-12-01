@@ -22,7 +22,9 @@
 
   function kopf(an) {
     const el = document.querySelector(".topbar .total");
-    el.innerHTML = `<a href="index.html">Zur SuS-Ansicht</a>${an && EMAIL ? ` <button type="button" class="link" id="abmelden">Abmelden</button>` : ""}`;
+    const bereich = /^#\/(themen|thema)/.test(location.hash) ? "themen" : "klassen";
+    el.innerHTML = `${an ? `<nav class="lehrer-nav"><a href="#/" class="${bereich === "klassen" ? "aktiv" : ""}">Klassen</a><a href="#/themen/7" class="${bereich === "themen" ? "aktiv" : ""}">Themen & Unterricht</a></nav>` : ""}
+      <a href="index.html">Zur SuS-Ansicht</a>${an && EMAIL ? ` <button type="button" class="link" id="abmelden">Abmelden</button>` : ""}`;
     const b = document.getElementById("abmelden");
     if (b) b.onclick = async () => { await Store.lehrerLogout(); location.hash = ""; route(); };
   }
@@ -35,6 +37,9 @@
     if (!an) return EMAIL ? zeigeEmailLogin() : zeigePin();
     if (passwortNeu) return zeigeNeuesPasswort();
     const t = (location.hash.replace(/^#\/?/, "") || "").split("/");
+    window.scrollTo(0, 0);
+    if (t[0] === "themen") return LehrerKapitel.zeigeUebersicht(app, Number(t[1]) || 7);
+    if (t[0] === "thema") return LehrerKapitel.zeigeKapitel(app, t[1], t[2]);
     if (t[0] === "klasse" && t[2] === "sus") return zeigeSus(t[1], decodeURIComponent(t[3]));
     if (t[0] === "klasse") return zeigeKlasse(t[1]);
     return zeigeKlassen();
