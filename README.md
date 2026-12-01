@@ -1,0 +1,99 @@
+# ICT-Lernapp Oberstufe
+
+Lern-App für **Informatische Bildung** im Zyklus 3 (7.–9. Klasse) nach dem **Lehrplan für die Volksschule Kanton Solothurn** (entspricht «Medien und Informatik» im Lehrplan 21).
+Der Aufbau orientiert sich an *Connected*, aber mit eigenen Themen: pro Klasse ein Band mit sechs Kapiteln.
+Jedes Kapitel baut gezielt Kompetenzen aus IB.1 (Medien), IB.2 (Informatik) und den Anwendungskompetenzen auf.
+
+## Differenzierung: Niveau B und E
+
+Alle SuS arbeiten an denselben Kapiteln und Kompetenzen, aber auf zwei Wegen:
+
+| | **Niveau B** (Grundansprüche) | **Niveau E** (erweitert) |
+|---|---|---|
+| Sprache | sehr einfach, kurze Sätze | fachsprachlich |
+| Hilfe | 🔊 Vorlesen, 💡 Tipps bei jeder Quizfrage, sofortige Rückmeldung | Tipps nur bei Bedarf |
+| Quiz | 3 Antwortmöglichkeiten | 4 Antwortmöglichkeiten + Zusatzfragen |
+| Übungen | kleinere Zahlen und Bilder, Rechenweg sichtbar | grösser, plus Umkehraufgaben |
+| Programmieren | Lückentexte und kleine Änderungen an fertigem Code | eigene Programme, Fehlersuche |
+| Inhalte | Kerninhalte | zusätzliche Vertiefungskarten und -schritte |
+
+Das Niveau wird von der Lehrperson pro Klasse festgelegt und kann **pro SuS** übersteuert werden.
+
+## Aufbau eines Kapitels
+
+1. **Einstieg**: Alltagsbezug, Frage zum Nachdenken
+2. **Lernteil**: Erklärkarten mit «Merke»-Kasten
+3. **Üben**: interaktive Übungen in der App
+4. **Quiz**: mit Erklärung zu jeder Antwort, Fehler wiederholen
+5. **Auftrag**: Arbeit ausserhalb der App (Partnerarbeit, Word/Excel/PowerPoint) mit Checkliste und Abgabe
+6. **Lernkontrolle**: «Ich kann …»-Selbsteinschätzung
+
+## Kapitelübersicht
+
+| | 7. Klasse | 8. Klasse | 9. Klasse |
+|---|---|---|---|
+| 1 | Mein digitaler Alltag | Wie das Internet funktioniert | **Programmieren mit Python** ✅ |
+| 2 | **Alles ist Code: Bits & Bytes** ✅ | Spiele programmieren mit Blöcken | Künstliche Intelligenz verstehen |
+| 3 | Schritt für Schritt: Algorithmen | **Daten auswerten mit Excel** ✅ | Fake News & Deepfakes |
+| 4 | Was steckt im Computer? | Werbung, Influencer & der Feed | Meine Daten, meine Rechte |
+| 5 | Sicher unterwegs: Passwörter & Konten | Geheime Botschaften: Verschlüsselung | Bewerbungsdossier mit Word |
+| 6 | Präsentieren mit PowerPoint | Eigener Podcast oder Kurzfilm | Abschlussprojekt |
+
+✅ = ausgearbeitet. Die anderen Kapitel erscheinen in der App als «In Vorbereitung».
+
+## Datenschutz
+
+- SuS melden sich mit **Klassencode + Pseudonym-Code** an (z. B. `7K4PX` + `FUCHS-27`). Es werden **keine Namen** gespeichert.
+- Die Zuordnung Code → Name steht nur auf der ausgedruckten Codeliste der Lehrperson.
+- Es gibt keine Tracker und keine Werbung. Externe Inhalte werden nur geladen, wenn sie gebraucht werden: Python (Pyodide von cdn.jsdelivr.net) im Kapitel 9.1.
+
+## Betrieb
+
+### Demo-Modus (aktuell)
+
+Ohne Server speichert die App alles **im Browser des Geräts**. Das eignet sich zum Ausprobieren und für feste Geräte pro SuS.
+Die Lehrpersonen-Übersicht (`lehrer.html`) sieht nur, was im selben Browser passiert ist.
+
+### Schulbetrieb mit Server (nächster Schritt)
+
+Damit SuS auf eigenen Geräten arbeiten und die Lehrperson alles zentral sieht, wird ein Supabase-Projekt
+(Gratis-Stufe, Serverstandort EU) angebunden. Die Datenschicht `js/store.js` ist dafür vorbereitet:
+Alle Funktionen sind asynchron und können ohne Änderungen an der Oberfläche auf den Server umgestellt werden.
+
+## Lokal starten
+
+Die App ist eine statische Webseite ohne Build-Schritt:
+
+```bash
+python3 -m http.server 8000
+```
+
+Dann <http://localhost:8000> (SuS) bzw. <http://localhost:8000/lehrer.html> (Lehrperson) öffnen.
+Zum Ausprobieren gibt es beim Login die Knöpfe «Demo Niveau B» und «Demo Niveau E».
+
+## Neues Kapitel hinzufügen
+
+1. In `js/kapitel/uebersicht.js` ist das Kapitel bereits eingetragen (Titel, Bereiche).
+2. Neue Datei `js/kapitel/kapitel-X-Y.js` nach dem Muster von `kapitel-7-2.js` anlegen:
+   - Texte als `{ B: "...", E: "..." }` schreiben, wenn sie sich je nach Niveau unterscheiden.
+   - `nur: "E"` bzw. `nur: "B"` an Karten, Fragen, Schritten oder Aufgaben blendet sie für das andere Niveau aus.
+3. Die Datei in `index.html` und `lehrer.html` einbinden.
+
+Schritt-Typen: `lesen`, `uebung` (Widgets in `js/uebungen.js`), `quiz`, `auftrag`, `python`, `lernkontrolle`.
+
+## Dateien
+
+```
+index.html               SuS-Ansicht
+lehrer.html              Lehrpersonen-Übersicht
+css/style.css            Gestaltung (hell/dunkel, Handy-tauglich)
+js/config.js             Einstellungen (Server später hier eintragen)
+js/store.js              Datenschicht (Demo: Browser-Speicher)
+js/app.js                SuS-Ansicht: Login, Bände, Kapitel, Schritte
+js/lehrer.js             Klassen, Codes, Niveau, Fortschritt, Abgaben
+js/uebungen.js           Interaktive Übungen
+js/python.js             Python im Browser (Pyodide)
+js/kapitel/              Kapitelübersicht und Kapitelinhalte
+uebungsdateien/          Dateien zum Herunterladen (z. B. Excel)
+tools/                   Skript, das die Übungsdateien erzeugt
+```

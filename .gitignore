@@ -1,0 +1,6 @@
+.DS_Store
+.claude/
+__pycache__/
+*.pyc
+~$*
+SO_DE_Modul_MI*.pdf
