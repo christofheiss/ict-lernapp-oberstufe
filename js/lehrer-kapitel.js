@@ -164,6 +164,9 @@
           <tr><td><kbd>←</kbd></td><td>zurück</td></tr>
           <tr><td><kbd>W</kbd></td><td>Wer ist dran? Lost ein Tier aus deiner Klasse aus. Alle kommen einmal dran, bevor sich jemand wiederholt.</td></tr>
           <tr><td><kbd>T</kbd></td><td>Timer, jeder Druck gibt eine Minute dazu. Klick auf die Zeit stoppt ihn.</td></tr>
+          <tr><td><kbd>Z</kbd></td><td>Stift zum Zeichnen auf der Folie. Beim Blättern verschwindet die Zeichnung.</td></tr>
+          <tr><td><kbd>K</kbd></td><td>Konfetti für eine gute Antwort</td></tr>
+          <tr><td><kbd>M</kbd></td><td>Töne ein oder aus</td></tr>
           <tr><td><kbd>S</kbd></td><td>Inhalte schrittweise oder alle auf einmal</td></tr>
           <tr><td><kbd>N</kbd></td><td>Notizen. Die Klasse sieht sie auch, wenn der Beamer dein Bild spiegelt.</td></tr>
           <tr><td><kbd>Esc</kbd></td><td>beenden</td></tr>

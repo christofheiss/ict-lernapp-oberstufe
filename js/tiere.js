@@ -73,6 +73,28 @@
   // Für Demo-Codes und unbekannte Codes: ein kleiner Roboter
   const ROBOTER = ["Robo", (f) => l("M50 24V10", INK, 4) + c(50, 9, 6, "#e8743b") + s(`<rect x="6" y="46" width="12" height="20" fill="${INK}"/>`) + `<rect x="14" y="24" width="72" height="62" rx="6" fill="#c9d1d8"/><rect x="24" y="36" width="52" height="24" rx="3" fill="#ffffff"/>` + augen(38, 48, f, 5) + l("M36 73h28", INK, 4)];
 
+  /* Grosse Tiere schauen dem Mauszeiger nach */
+  let wartet = false;
+  if (window.matchMedia && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.addEventListener("pointermove", (ev) => {
+      if (wartet || ev.pointerType === "touch") return;
+      wartet = true;
+      requestAnimationFrame(() => {
+        wartet = false;
+        document.querySelectorAll("svg.tier").forEach((svg) => {
+          const r = svg.getBoundingClientRect();
+          if (r.width < 70) return;
+          const dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2), weit = Math.hypot(dx, dy) || 1;
+          const kraft = Math.min(1, weit / 160) * 2.4;
+          svg.querySelectorAll(".auge").forEach((a) => {
+            const gespiegelt = a.parentNode.closest && a.parentNode.closest("g[transform^='translate(100']") ? -1 : 1;
+            a.style.translate = `${(dx / weit * kraft * gespiegelt).toFixed(2)}px ${(dy / weit * kraft).toFixed(2)}px`;
+          });
+        });
+      });
+    }, { passive: true });
+  }
+
   const tier = (code) => TIERE[String(code || "").toUpperCase().split("-")[0].trim()];
   window.Tiere = {
     alle: Object.keys(TIERE),

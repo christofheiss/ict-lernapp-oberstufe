@@ -83,6 +83,17 @@
     if (S) F = await Store.fortschritt();
     kopfzeile();
 
+    uebergang(() => zeichneSeite(teile));
+  }
+
+  // Weicher Seitenwechsel: gleiche Titelbilder gleiten von der Übersicht ins Kapitel und zurück
+  function uebergang(zeichnen) {
+    if (!document.startViewTransition || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return zeichnen();
+    const v = document.startViewTransition(zeichnen);
+    [v.ready, v.finished].forEach((p) => p.catch(() => {})); // übersprungene Übergänge sind kein Fehler
+  }
+
+  function zeichneSeite(teile) {
     if (teile[0] === "login") zeigeLogin();
     else if (teile[0] === "kapitel" && teile[2] === "fertig") zeigeAbschluss(teile[1]);
     else if (teile[0] === "kapitel" && teile[2] != null) zeigeSchritt(teile[1], Number(teile[2]));
@@ -186,6 +197,7 @@
         ${[7, 8, 9].map((s) => `<a class="tab" aria-selected="${s === stufe}" ${s === stufe ? `aria-current="page"` : ""} href="#/band/${s}">${s}. Klasse</a>`).join("")}
       </nav>
       <section class="band-kopf band-${stufe}">
+        ${Grafik.formen(8)}
         ${Tiere.bild(S.schueler, { klasse: "band-tier", froh: kapitel.some((k) => kapitelProzent(k) === 100) })}
         <div>
           <span>Informatische Bildung ${stufe}</span>
@@ -202,7 +214,7 @@
           const bereit = !!(k.schritte && k.schritte.length);
           const p = kapitelProzent(k);
           return `<${bereit ? "a" : "div"} class="topic-card ${bereit ? "" : "locked"}" ${bereit ? `href="#/kapitel/${k.id}"` : ""}>
-            <div class="cover-rahmen band-${k.stufe}">${Grafik.cover(k)}${bereit && p === 100 ? `<span class="stempel">${Tiere.bild(S.schueler, { froh: true })}</span>` : ""}</div>
+            <div class="cover-rahmen band-${k.stufe}"><div style="view-transition-name:bild-${k.id}">${Grafik.cover(k)}</div>${bereit && p === 100 ? `<span class="stempel">${Tiere.bild(S.schueler, { froh: true })}</span>` : ""}</div>
             <span class="kap-nr">Kapitel ${k.stufe}.${k.nr}</span>
             <h3>${esc(k.titel)}</h3>
             <p>${esc(k.kurz)}</p>
@@ -232,7 +244,7 @@
     app.innerHTML = `<div class="band-${kap.stufe}">
       ${krumen(kap)}
       <section class="kap-hero">
-        ${Grafik.cover(kap, true)}
+        <div class="kap-hero-bild" style="view-transition-name:bild-${kap.id}">${Grafik.cover(kap, true)}</div>
         <div class="kap-hero-text">
           <span class="kap-nr">Kapitel ${kap.stufe}.${kap.nr}</span>
           <h1>${esc(kap.titel)}</h1>
@@ -280,7 +292,7 @@
           ${Tiere.bild(S.schueler, { klasse: "abschluss-tier" })}
         </section>` : `
         <section class="abschluss">
-          <div class="konfetti" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.4 + Math.random() * 1.8).toFixed(2)}s" class="k${i % 4}"></i>`).join("")}</div>
+          ${Grafik.formen(8)}
           <div class="abschluss-text">
             <span>Kapitel ${kap.stufe}.${kap.nr}</span>
             <h1>Geschafft, ${esc(Tiere.name(S.schueler))}!</h1>
@@ -293,6 +305,7 @@
           ${Tiere.bild(S.schueler, { klasse: "abschluss-tier", froh: true })}
         </section>`}
       </div>`;
+    if (!offen.length) Grafik.konfetti(app.querySelector(".abschluss"));
   }
 
   function resultatText(kap, s) {
@@ -413,6 +426,7 @@
             <button class="btn secondary" type="button" id="neu">Ganzes Quiz nochmals</button>
           </div>
         </div>`;
+      if (anteil >= 0.8) Grafik.konfetti(box.querySelector(".result"), 60);
       const neu = (liste, voll) => { fragen.splice(0, fragen.length, ...shuffle(liste)); nr = 0; punkte = 0; falsch = []; vollesQuiz = voll; frage(); };
       const fb = box.querySelector("#fehler");
       if (fb) { const f = falsch.slice(); fb.onclick = () => neu(f, false); }

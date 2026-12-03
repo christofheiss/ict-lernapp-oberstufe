@@ -40,6 +40,9 @@
     kreis: `<path d="M11 4a8.500 8.500 0 109 9h-9zM15 3.500a7 7 0 015.500 5.500H15z"/>`,
     linie: `<path d="M3 3v18h18M6.500 16l4-5 3.500 3 6-8"/>`,
     paket: `<path d="M3.500 7.500L12 3l8.500 4.500v9L12 21l-8.500-4.500zM3.500 7.500L12 12l8.500-4.500M12 12v9"/>`,
+    stift: `<path d="M4 20c4 1 5-3 8-3M14 4l6 6-8 7H7v-5z"/>`,
+    feier: `<path d="M4 20l4-11 7 7zM13 8c0-3 2-5 5-5M16 11c2-1 4-1 5 1M10 5V3M20 7v.1M20 17v.1"/>`,
+    stumm: `<path d="M4 9.500v5h4l5 4v-13l-5 4zM17 9.500l5 5M22 9.500l-5 5"/>`,
     lampeAn: `<path d="M8.500 14.500a6 6 0 117 0c-.6.5-.9 1.200-1 2h-5c-.1-.8-.4-1.500-1-2z" fill="#f6c945"/><path d="M9.500 19h5M10.500 21.500h3"/>`,
     lampeAus: `<path d="M8.500 14.500a6 6 0 117 0c-.6.5-.9 1.200-1 2h-5c-.1-.8-.4-1.500-1-2zM9.500 19h5M10.500 21.500h3"/>`,
     gesicht0: `<circle cx="12" cy="12" r="9"/><path d="M8.500 16.500c1.800-2 5.200-2 7 0M9 9.500v.5M15 9.500v.5"/>`,
@@ -113,5 +116,33 @@
     return `<svg class="cover band-${kap.stufe}" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid ${ganz ? "meet" : "slice"}" aria-hidden="true" focusable="false"><rect width="300" height="200" class="b"/>${motiv ? nummerieren(motiv()) : ""}</svg>`;
   }
 
-  window.Grafik = { icon, cover };
+  /* Konfetti aus den beiden unteren Ecken eines Elements (das Element braucht position) */
+  function konfetti(el, menge = 110) {
+    if (!el.animate || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = document.createElement("div");
+    box.className = "konfetti-box";
+    box.setAttribute("aria-hidden", "true");
+    el.appendChild(box);
+    const B = box.clientWidth, H = box.clientHeight;
+    const farben = ["#f6c945", "#e8743b", "#7fcfae", "#95bdf2", "#d94f70", "#ffffff", "#1d1f24"];
+    for (let i = 0; i < menge; i++) {
+      const t = document.createElement("i"), links = i % 2 === 0, gr = 8 + Math.random() * 12;
+      t.style.cssText = `width:${gr}px;height:${gr * (0.5 + Math.random() * 0.8)}px;background:${farben[i % farben.length]};left:${links ? 0 : B}px;top:${H}px;border-radius:${i % 3 ? 0 : "50%"}`;
+      box.appendChild(t);
+      const x = (links ? 1 : -1) * B * (0.08 + Math.random() * 0.62), y = -H * (0.45 + Math.random() * 0.6), d = (Math.random() - 0.5) * 1400;
+      t.animate([
+        { transform: "translate(0,0) rotate(0)", easing: "cubic-bezier(.1,.75,.35,1)" },
+        { transform: `translate(${x * 0.8}px,${y}px) rotate(${d * 0.5}deg)`, offset: 0.38, easing: "cubic-bezier(.45,0,.8,.6)" },
+        { transform: `translate(${x * 1.15}px,40px) rotate(${d}deg)` },
+      ], { duration: 2200 + Math.random() * 1500, delay: Math.random() * 180, fill: "both" });
+    }
+    setTimeout(() => box.remove(), 4200);
+  }
+
+  /* Langsam schwebende Formen für farbige Flächen */
+  function formen(n) {
+    return `<div class="formen" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="form${i % 3}" style="left:${(i * 37 + 9) % 98}%;top:${(i * 53 + 12) % 92}%;--d:${9 + (i * 5) % 8}s;--g:${(1.2 + (i * 7) % 5 * 0.55).toFixed(2)};animation-delay:-${i * 2.3}s"></i>`).join("")}</div>`;
+  }
+
+  window.Grafik = { icon, cover, konfetti, formen };
 })();

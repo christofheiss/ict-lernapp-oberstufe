@@ -147,4 +147,4 @@ server/tests/            Sicherheitstests für die Datenbank
 
 - Farben stehen als Variablen oben in `css/style.css`. Jeder Band hat eine eigene Farbe (`.band-7`, `.band-8`, `.band-9`).
 - Das Titelbild eines Kapitels ist eine kleine Zeichnung in `js/grafik.js` unter `MOTIVE`.
-- Nach Änderungen an CSS oder JS die Versionsnummer `?v=4` in `index.html` und `lehrer.html` erhöhen, damit die Browser die neuen Dateien laden.
+- Nach Änderungen an CSS oder JS die Versionsnummer `?v=5` in `index.html` und `lehrer.html` erhöhen, damit die Browser die neuen Dateien laden.
