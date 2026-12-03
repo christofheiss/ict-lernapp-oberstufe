@@ -123,6 +123,7 @@ index.html               SuS-Ansicht
 lehrer.html              Lehrpersonen-Übersicht
 css/style.css            Gestaltung (Farben und Schriften oben als Variablen)
 fonts/                   Schriften Aleo und Source Sans 3 (lokal, SIL Open Font License)
+js/tiere.js              Tier-Avatar zu jedem Pseudonym-Code (eigene SVG-Zeichnungen)
 js/grafik.js             Icons und Titelbilder der Kapitel (eigene SVG-Zeichnungen)
 js/config.js             Einstellungen (Server-Adresse und Schlüssel)
 js/store.js              Datenschicht Demo-Modus (Browser-Speicher)
@@ -145,4 +146,4 @@ server/tests/            Sicherheitstests für die Datenbank
 
 - Farben stehen als Variablen oben in `css/style.css`. Jeder Band hat eine eigene Farbe (`.band-7`, `.band-8`, `.band-9`).
 - Das Titelbild eines Kapitels ist eine kleine Zeichnung in `js/grafik.js` unter `MOTIVE`.
-- Nach Änderungen an CSS oder JS die Versionsnummer `?v=2` in `index.html` und `lehrer.html` erhöhen, damit die Browser die neuen Dateien laden.
+- Nach Änderungen an CSS oder JS die Versionsnummer `?v=3` in `index.html` und `lehrer.html` erhöhen, damit die Browser die neuen Dateien laden.

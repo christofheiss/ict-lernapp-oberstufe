@@ -35,9 +35,9 @@
   --focus: #14566b;
 }
 
-.band-7 { --band: #8ec3ab; --band-tief: #3d7d68; --band-hell: #e6f2ec; }
-.band-8 { --band: #f3b676; --band-tief: #b76a24; --band-hell: #fcefdf; }
-.band-9 { --band: #9dbbe3; --band-tief: #4a70a8; --band-hell: #e8eff9; }
+.band-7 { --band: #7fcfae; --band-tief: #2f7f66; --band-hell: #e3f4ec; }
+.band-8 { --band: #fbb865; --band-tief: #c2601d; --band-hell: #fef0dc; }
+.band-9 { --band: #95bdf2; --band-tief: #3a68b4; --band-hell: #e6effc; }
 
 @media (prefers-color-scheme: dark) {
   :root {
@@ -88,6 +88,7 @@ main.wide { max-width: 1280px; }
 a { color: var(--accent); text-underline-offset: .18em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+main:focus-visible { outline: none; }
 button { font: inherit; cursor: pointer; }
 input, select, textarea { font: inherit; color: var(--text); }
 input, select { padding: 9px 12px; border-radius: 2px; border: 1px solid var(--muted); background: var(--surface); min-width: 0; max-width: 100%; }
@@ -103,7 +104,8 @@ label.inline { flex-direction: row; align-items: center; gap: 8px; }
 .brand { display: flex; align-items: baseline; gap: 10px; background: none; border: 0; color: var(--text); padding: 0; text-decoration: none; text-align: left; font-family: var(--serif); font-size: 1.35rem; font-weight: 750; line-height: 1.2; }
 .brand small { font-family: var(--sans); font-weight: 400; font-size: 1rem; color: var(--muted); }
 .total { font-size: 1rem; display: flex; align-items: center; gap: 8px 18px; flex-wrap: wrap; }
-.who { font-weight: 600; }
+.who { font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.who .tier { width: 36px; height: 36px; }
 .link { background: none; border: 0; color: var(--accent); padding: 0; text-decoration: underline; text-underline-offset: .18em; }
 .footer { border-top: 1px solid var(--border); color: var(--muted); font-size: .95rem; }
 .footer p { max-width: 1140px; margin: 0 auto; padding: 20px 24px; }
@@ -151,8 +153,9 @@ code, kbd { font-family: var(--mono); background: var(--surface-2); padding: 1px
 .cover .fein { fill: none; stroke: #1d1f24; stroke-width: 1.5; }
 
 /* ---------- Bandseite ---------- */
-.band-kopf { background: var(--band); color: #1d1f24; display: grid; grid-template-columns: 1fr auto; gap: 24px 48px; align-items: end; padding: 36px; margin-bottom: 40px; }
-.band-kopf h1 { font-size: 2.75rem; margin: 0 0 10px; }
+.band-kopf { background: var(--band); color: #1d1f24; display: grid; grid-template-columns: auto 1fr auto; gap: 24px 40px; align-items: center; padding: 28px 40px; margin-bottom: 44px; overflow: hidden; }
+.band-tier { width: 190px; height: 190px; }
+.band-kopf h1 { font-size: 3.25rem; margin: 2px 0 8px; }
 .band-kopf .lead { margin: 0; }
 .band-kopf .btn { background: #1d1f24; color: #fff; }
 .weiter-box p { margin: 0 0 10px; max-width: 30ch; }
@@ -160,7 +163,10 @@ code, kbd { font-family: var(--mono); background: var(--surface-2); padding: 1px
 
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 44px 32px; }
 .topic-card { display: flex; flex-direction: column; color: var(--text); text-decoration: none; }
-.topic-card .cover { margin-bottom: 16px; }
+.cover-rahmen { position: relative; margin-bottom: 16px; }
+.lehrer .topic-card > .cover { margin-bottom: 16px; }
+.stempel { position: absolute; right: 12px; bottom: 12px; width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 4px solid #1d1f24; padding: 8px; transform: rotate(-8deg); }
+.stempel .tier { display: block; }
 .topic-card h3 { font-size: 1.35rem; margin: 2px 0 6px; }
 a.topic-card:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .15em; }
 .topic-card p { margin: 0 0 12px; font-size: 1.05rem; }
@@ -184,8 +190,12 @@ a.topic-card:hover h3 { text-decoration: underline; text-decoration-thickness: 2
 
 /* ---------- Anmeldung ---------- */
 .anmeldung { display: grid; grid-template-columns: 1.15fr 1fr; max-width: 980px; margin: 24px auto 0; }
-.anmeldung-bild { display: grid; grid-template-columns: 1fr 1fr; align-content: stretch; }
-.anmeldung-bild .cover { height: 100%; aspect-ratio: auto; min-height: 150px; }
+.anmeldung-bild { display: grid; grid-template-columns: repeat(3, 1fr); min-height: 440px; }
+.anmeldung-bild span { background: var(--band); display: grid; place-items: center; padding: 12px; }
+.anmeldung-bild span .tier { width: 72%; max-width: 104px; }
+.anmeldung-bild.eigenes { display: flex; flex-direction: column; align-items: center; justify-content: space-between; background: var(--band); color: #1d1f24; overflow: hidden; }
+.anmeldung-bild.eigenes p { font-family: var(--serif); font-weight: 750; font-size: 2.6rem; line-height: 1.2; margin: 36px 24px 12px; text-align: center; }
+.anmeldung-bild.eigenes .tier { width: min(72%, 320px); margin: auto; }
 .anmeldung .login { margin: 0; max-width: none; }
 .login { max-width: 460px; margin: 40px auto; background: var(--surface-2); padding: 36px; }
 .login form { display: grid; gap: 18px; }
@@ -225,6 +235,35 @@ a.topic-card:hover h3 { text-decoration: underline; text-decoration-thickness: 2
 .step-res { font-size: 1rem; color: var(--muted); white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .step-res .icon { color: var(--ok); }
 .step.next { background: var(--band-hell); }
+
+/* ---------- Abschluss eines Kapitels ---------- */
+.abschluss { position: relative; overflow: hidden; background: var(--band); color: #1d1f24; display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; min-height: 460px; padding: 40px 48px; }
+.abschluss-text { position: relative; z-index: 1; }
+.abschluss h1 { font-size: 3.25rem; margin: 4px 0 12px; }
+.abschluss .btn { border-color: #1d1f24; background: #1d1f24; color: #fff; }
+.abschluss .btn.secondary { background: transparent; color: #1d1f24; }
+.abschluss .btn:hover { background: #fff; border-color: #fff; color: #1d1f24; }
+.abschluss-tier { width: 100%; max-width: 340px; justify-self: center; position: relative; z-index: 1; }
+.abschluss.offen { background: var(--surface-2); color: var(--text); }
+.abschluss.offen .step:hover { background: var(--band-hell); }
+.konfetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.konfetti i { position: absolute; top: -24px; width: 13px; height: 13px; background: #fff; animation: fallen 3s ease-in both; }
+.konfetti .k1 { background: #1d1f24; border-radius: 50%; }
+.konfetti .k2 { background: var(--band-tief); width: 8px; height: 20px; }
+.konfetti .k3 { border-radius: 50%; }
+
+/* ---------- Leben in den Bildern ---------- */
+.tier { width: 100%; height: auto; overflow: visible; }
+.tier .auge { transform-box: fill-box; transform-origin: center; animation: blinzeln 5.5s infinite; }
+@keyframes blinzeln { 0%, 95%, 100% { transform: scaleY(1); } 97.5% { transform: scaleY(.08); } }
+@keyframes fallen { to { transform: translateY(620px) rotate(560deg); } }
+@keyframes auftauchen { from { transform: translateY(70%); } to { transform: none; } }
+@keyframes huepfen { 0%, 100% { transform: none; } 40% { transform: translateY(-9px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .band-tier, .abschluss-tier, .anmeldung-bild.eigenes .tier { animation: auftauchen .6s cubic-bezier(.2, .9, .3, 1.15) both; }
+  a.topic-card:hover .cover > :not(.b):not([transform]), a.topic-card:focus-visible .cover > :not(.b):not([transform]) { animation: huepfen .55s ease-in-out both; animation-delay: calc(var(--i, 0) * 28ms); }
+}
+@media (prefers-reduced-motion: reduce) { .konfetti { display: none; } .tier .auge { animation: none; } }
 
 /* ---------- Schrittseite mit Inhaltsspalte ---------- */
 .schritt-layout { display: grid; grid-template-columns: 250px minmax(0, 720px); gap: 64px; align-items: start; }
@@ -296,6 +335,7 @@ table.mini.left td { text-align: left; }
 .tipp[open] summary { margin-bottom: 4px; }
 .result { text-align: center; background: var(--surface-2); padding: 40px 24px; }
 .result p { margin: 0; }
+.result .tier { width: 120px; }
 .result .score { font-family: var(--serif); font-size: 4rem; font-weight: 750; line-height: 1.2; margin: 4px 0 8px; }
 
 /* ---------- Übungen ---------- */
@@ -394,6 +434,9 @@ textarea.code { display: block; width: 100%; font: 16px/1.6 var(--mono); padding
 .cell { min-width: 130px; }
 .mini-bar { height: 6px; background: var(--surface-2); margin-bottom: 4px; }
 .mini-bar span { display: block; height: 100%; background: var(--ok); }
+.matrix .tier { width: 34px; height: 34px; vertical-align: middle; margin-right: 10px; }
+.sus-titel { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.sus-titel .tier { width: 84px; }
 .sus-kap { border-top: 2px solid var(--ink); padding-top: 18px; }
 .sus-steps { list-style: none; padding: 0; margin: 0; }
 .sus-steps li { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; color: var(--muted); }
@@ -459,7 +502,8 @@ table.vergleich th { border-bottom: 2px solid var(--ink); }
   .druck-tabelle th, .druck-tabelle td { border: 1px solid #000; padding: 8px; text-align: left; }
   .druck-tabelle td:last-child { width: 50%; }
   .kaertchen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; break-before: page; }
-  .kaertchen div { border: 1px dashed #000; padding: 12px; font-size: 12pt; }
+  .kaertchen div { border: 1px dashed #000; padding: 12px; font-size: 12pt; break-inside: avoid; }
+  .kaertchen .tier { float: right; width: 46px; height: 46px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   /* Lehrerkommentar drucken: nur den aktuellen Reiter */
   body.druck-kommentar .lehrer-kommentar, body.druck-kommentar .lehrer-kommentar * { visibility: visible; }
   body.druck-kommentar .lehrer-kommentar { position: absolute; left: 0; top: 0; width: 100%; color: #000; font-size: 11pt; }
@@ -477,7 +521,9 @@ table.vergleich th { border-bottom: 2px solid var(--ink); }
   .schritt-leiste a.done { background: var(--ok); }
   .schritt-leiste a.cur { background: var(--ink); }
   .kap-spalten { grid-template-columns: 1fr; }
-  .band-kopf { grid-template-columns: 1fr; padding: 28px; }
+  .band-kopf { grid-template-columns: 1fr auto; padding: 28px; gap: 16px 24px; }
+  .band-kopf > div { grid-column: 1; }
+  .band-tier { grid-column: 2; grid-row: 1 / span 2; width: 160px; height: 160px; }
 }
 @media (max-width: 680px) {
   body { font-size: 1.0625rem; }
@@ -488,12 +534,21 @@ table.vergleich th { border-bottom: 2px solid var(--ink); }
   .brand small { display: none; }
   h1 { font-size: 1.75rem; }
   h2 { font-size: 1.4rem; margin-top: 36px; }
-  .band-kopf { padding: 22px; margin-bottom: 28px; }
-  .band-kopf h1 { font-size: 2.1rem; }
+  .band-kopf { display: block; position: relative; padding: 22px; margin-bottom: 28px; }
+  .band-kopf h1 { font-size: 2.3rem; }
+  .band-kopf { min-height: 190px; }
+  .weiter-box { margin-top: 20px; padding-right: 100px; }
+  .band-tier { position: absolute; right: 14px; bottom: 14px; width: 96px; height: 96px; }
+  .abschluss { grid-template-columns: 1fr; padding: 28px 22px; gap: 24px; }
+  .abschluss h1 { font-size: 2.3rem; }
+  .abschluss-tier { max-width: 220px; }
   .krumen { margin-bottom: 20px; }
   .anmeldung { grid-template-columns: 1fr; margin-top: 0; }
-  .anmeldung-bild { grid-template-columns: repeat(4, 1fr); }
-  .anmeldung-bild .cover { min-height: 0; aspect-ratio: 1; }
+  .anmeldung-bild { grid-template-columns: repeat(6, 1fr); min-height: 0; }
+  .anmeldung-bild span { padding: 8px 4px; }
+  .anmeldung-bild.eigenes { flex-direction: row; height: 130px; }
+  .anmeldung-bild.eigenes p { font-size: 1.8rem; margin: 0 0 0 22px; text-align: left; }
+  .anmeldung-bild.eigenes .tier { width: 104px; margin: 0 22px 0 0; }
   .login { padding: 24px 20px; margin: 16px 0; }
   .kap-hero { grid-template-columns: 1fr; }
   .kap-hero .cover { aspect-ratio: 2 / 1; min-height: 0; }

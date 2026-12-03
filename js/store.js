@@ -55,8 +55,12 @@
   const schluessel = (klasse, schueler) => klasse + "|" + schueler;
 
   function neuerSchuelerCode(vorhandene) {
+    // Jedes Tier möglichst nur einmal pro Klasse (es gibt 30), danach beginnt es von vorne
+    const anzahl = (t) => Object.keys(vorhandene).filter((c) => c.startsWith(t + "-")).length;
+    const min = Math.min(...TIERE.map(anzahl));
+    const frei = TIERE.filter((t) => anzahl(t) === min);
     for (let i = 0; i < 500; i++) {
-      const code = TIERE[Math.floor(Math.random() * TIERE.length)] + "-" + (10 + Math.floor(Math.random() * 90));
+      const code = frei[Math.floor(Math.random() * frei.length)] + "-" + (10 + Math.floor(Math.random() * 90));
       if (!vorhandene[code]) return code;
     }
     return "SUS-" + zufall(4);

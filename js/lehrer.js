@@ -199,7 +199,7 @@
           const f = fort[s.code] || {};
           let zuletzt = 0;
           return `<tr>
-            <td><a href="#/klasse/${k.code}/sus/${encodeURIComponent(s.code)}"><code>${esc(s.code)}</code></a></td>
+            <td><a href="#/klasse/${k.code}/sus/${encodeURIComponent(s.code)}">${Tiere.bild(s.code)}<code>${esc(s.code)}</code></a></td>
             <td><select data-sus="${esc(s.code)}" aria-label="Niveau ${esc(s.code)}">
               <option value="" ${!s.niveau ? "selected" : ""}>wie Klasse (${k.niveau})</option>
               <option value="B" ${s.niveau === "B" ? "selected" : ""}>B</option>
@@ -234,7 +234,7 @@
         <table class="druck-tabelle"><thead><tr><th>Persönlicher Code</th><th>Niveau</th><th>Name (von Hand)</th></tr></thead>
         <tbody>${sus.map((s) => `<tr><td>${esc(s.code)}</td><td>${s.niveau || k.niveau}</td><td></td></tr>`).join("")}</tbody></table>
         <h2>Kärtchen zum Ausschneiden</h2>
-        <div class="kaertchen">${sus.map((s) => `<div><small>ICT-Lernapp</small><br>Klassencode: <strong>${k.code}</strong><br>Dein Code: <strong>${esc(s.code)}</strong></div>`).join("")}</div>
+        <div class="kaertchen">${sus.map((s) => `<div>${Tiere.bild(s.code)}<small>ICT-Lernapp</small><br>Klassencode: <strong>${k.code}</strong><br>Dein Code: <strong>${esc(s.code)}</strong></div>`).join("")}</div>
       </section>`;
 
     document.getElementById("klNiveau").onchange = async (e) => { await Store.niveauSetzen(code, null, e.target.value); zeigeKlasse(code); };
@@ -273,7 +273,7 @@
 
     app.innerHTML = `
       <a class="back" href="#/klasse/${klassencode}">← ${esc(k.name)}</a>
-      <h1><code>${esc(code)}</code> <span class="niveau-badge niveau-${n}">Niveau ${n}</span></h1>
+      <h1 class="sus-titel">${Tiere.bild(code)} ${esc(code)} <span class="niveau-badge niveau-${n}">Niveau ${n}</span></h1>
       ${fertigeKapitel().map((kap) => {
         const d = (f[kap.id] && f[kap.id].schritte) || {};
         const lk = kap.schritte.find((x) => x.typ === "lernkontrolle");

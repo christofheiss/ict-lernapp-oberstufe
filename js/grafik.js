@@ -93,10 +93,13 @@
     "9-6": () => rect(40, 142, 56, 34, "w") + rect(96, 112, 56, 64, "t") + rect(152, 82, 56, 94, "i") + pfad("M180 82V22", "l") + pfad("M182 22h56l-14 17 14 17h-56z", "w"),
   };
 
+  // Jedem Bildelement seine Reihenfolge geben (--i): So läuft beim Darüberfahren eine Welle durchs Bild
+  const nummerieren = (svg) => { let i = 0; return svg.replace(/<(rect|circle|path) /g, (m) => `${m}style="--i:${Math.min(i++, 30)}" `); };
+
   // ganz = true: Motiv nie anschneiden, Rest mit der Bandfarbe füllen
   function cover(kap, ganz) {
     const motiv = MOTIVE[kap.id];
-    return `<svg class="cover band-${kap.stufe}" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid ${ganz ? "meet" : "slice"}" aria-hidden="true" focusable="false"><rect width="300" height="200" class="b"/>${motiv ? motiv() : ""}</svg>`;
+    return `<svg class="cover band-${kap.stufe}" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid ${ganz ? "meet" : "slice"}" aria-hidden="true" focusable="false"><rect width="300" height="200" class="b"/>${motiv ? nummerieren(motiv()) : ""}</svg>`;
   }
 
   window.Grafik = { icon, cover };

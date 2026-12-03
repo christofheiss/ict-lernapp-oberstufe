@@ -66,7 +66,7 @@
     const el = document.getElementById("totalProgress");
     if (!S) { el.innerHTML = ""; return; }
     el.innerHTML = `<span class="niveau-badge niveau-${niveau()}" title="Dein Niveau">Niveau ${niveau()}</span>
-      <span class="who">${esc(S.schueler)}</span>
+      <span class="who">${Tiere.bild(S.schueler)} ${esc(S.schueler)}</span>
       <button type="button" class="link" id="logoutBtn">Abmelden</button>`;
     document.getElementById("logoutBtn").onclick = () => { Store.logout(); S = null; location.hash = "#/login"; };
   }
@@ -84,6 +84,7 @@
     kopfzeile();
 
     if (teile[0] === "login") zeigeLogin();
+    else if (teile[0] === "kapitel" && teile[2] === "fertig") zeigeAbschluss(teile[1]);
     else if (teile[0] === "kapitel" && teile[2] != null) zeigeSchritt(teile[1], Number(teile[2]));
     else if (teile[0] === "kapitel") zeigeKapitel(teile[1]);
     else zeigeStart(Number(teile[1]) || S.stufe || 7);
@@ -119,7 +120,7 @@
     if (S) { location.hash = "#/"; return; }
     app.innerHTML = `
       <div class="anmeldung">
-      <div class="anmeldung-bild">${["7-2", "8-1", "9-4", "8-3"].map((id) => Grafik.cover(kapitelById(id), true)).join("")}</div>
+      <div class="anmeldung-bild" id="tierbild" aria-hidden="true"></div>
       <div class="login">
         <h1>Anmelden</h1>
         <p class="lead">Melde dich mit den zwei Codes von deiner Lehrperson an.</p>
@@ -140,6 +141,22 @@
         <p class="hint">Lehrperson? <a href="lehrer.html">Zum Bereich für Lehrpersonen</a></p>
       </div></div>`;
     const err = document.getElementById("loginError");
+    // Links eine Auswahl von Tieren; sobald der eigene Code getippt ist, erscheint das eigene Tier
+    const bild = document.getElementById("tierbild");
+    const auswahl = shuffle(Tiere.alle).slice(0, 12);
+    let gezeigt = null;
+    const tierZeigen = () => {
+      const code = document.querySelector("#loginForm [name=code]").value;
+      const eigenes = Tiere.kennt(code) ? Tiere.name(code) : "";
+      if (eigenes === gezeigt) return;
+      gezeigt = eigenes;
+      bild.className = "anmeldung-bild" + (eigenes ? " eigenes band-" + (7 + Tiere.alle.indexOf(code.toUpperCase().split("-")[0].trim()) % 3) : "");
+      bild.innerHTML = eigenes
+        ? `<p>Hallo ${esc(eigenes)}</p>${Tiere.bild(code, { froh: true })}`
+        : auswahl.map((t, i) => `<span class="band-${7 + (i + Math.floor(i / 3)) % 3}">${Tiere.bild(t)}</span>`).join("");
+    };
+    document.querySelector("#loginForm [name=code]").oninput = tierZeigen;
+    tierZeigen();
     document.getElementById("loginForm").onsubmit = async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
@@ -169,8 +186,10 @@
         ${[7, 8, 9].map((s) => `<a class="tab" aria-selected="${s === stufe}" ${s === stufe ? `aria-current="page"` : ""} href="#/band/${s}">${s}. Klasse</a>`).join("")}
       </nav>
       <section class="band-kopf band-${stufe}">
+        ${Tiere.bild(S.schueler, { klasse: "band-tier", froh: kapitel.some((k) => kapitelProzent(k) === 100) })}
         <div>
-          <h1>Informatische Bildung ${stufe}</h1>
+          <span>Informatische Bildung ${stufe}</span>
+          <h1>Hallo ${esc(Tiere.name(S.schueler))}</h1>
           <p class="lead">${niveau() === "B" ? "Wähle ein Kapitel. Arbeite Schritt für Schritt." : "Sechs Kapitel zu Medien, Informatik und Anwendungen. Arbeite sie der Reihe nach oder nach Auftrag deiner Lehrperson durch."}</p>
         </div>
         ${weiter ? `<div class="weiter-box">
@@ -183,7 +202,7 @@
           const bereit = !!(k.schritte && k.schritte.length);
           const p = kapitelProzent(k);
           return `<${bereit ? "a" : "div"} class="topic-card ${bereit ? "" : "locked"}" ${bereit ? `href="#/kapitel/${k.id}"` : ""}>
-            ${Grafik.cover(k)}
+            <div class="cover-rahmen band-${k.stufe}">${Grafik.cover(k)}${bereit && p === 100 ? `<span class="stempel">${Tiere.bild(S.schueler, { froh: true })}</span>` : ""}</div>
             <span class="kap-nr">Kapitel ${k.stufe}.${k.nr}</span>
             <h3>${esc(k.titel)}</h3>
             <p>${esc(k.kurz)}</p>
@@ -240,6 +259,42 @@
       </div></div>`;
   }
 
+  /* ---------- Abschluss eines Kapitels ---------- */
+  function zeigeAbschluss(id) {
+    const kap = kapitelById(id);
+    if (!kap || !kap.schritte) { location.hash = "#/"; return; }
+    const schritte = schritteFuer(kap);
+    const offen = schritte.map((s, i) => ({ s, i })).filter(({ s }) => !schrittFertig(kap, s));
+    const quiz = schritte.find((s) => s.typ === "quiz");
+    const r = quiz && F[kap.id] && F[kap.id].schritte[quiz.id];
+    const naechstes = KAPITEL.find((k) => k.stufe === kap.stufe && k.schritte && k.schritte.length && k.id !== kap.id && kapitelProzent(k) < 100);
+    app.innerHTML = `<div class="band-${kap.stufe}">
+      ${krumen(kap, offen.length ? "Fast fertig" : "Abschluss")}
+      ${offen.length ? `
+        <section class="abschluss offen">
+          <div class="abschluss-text">
+            <h1>Fast fertig</h1>
+            <p class="lead">${offen.length === 1 ? "Ein Schritt fehlt noch:" : `${offen.length} Schritte fehlen noch:`}</p>
+            <ol class="steps">${offen.map(({ s, i }) => `<li><a class="step" href="#/kapitel/${kap.id}/${i}"><span class="step-nr">${i + 1}</span><span class="step-text">${esc(T(s.titel))}<small>${icon(TYP_ICON[s.typ])} ${TYP_LABEL[s.typ]}</small></span><span class="step-res">${icon("rechts")}</span></a></li>`).join("")}</ol>
+          </div>
+          ${Tiere.bild(S.schueler, { klasse: "abschluss-tier" })}
+        </section>` : `
+        <section class="abschluss">
+          <div class="konfetti" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="left:${Math.random() * 100}%;animation-delay:${(Math.random() * 1.2).toFixed(2)}s;animation-duration:${(2.4 + Math.random() * 1.8).toFixed(2)}s" class="k${i % 4}"></i>`).join("")}</div>
+          <div class="abschluss-text">
+            <span>Kapitel ${kap.stufe}.${kap.nr}</span>
+            <h1>Geschafft, ${esc(Tiere.name(S.schueler))}!</h1>
+            <p class="lead">Du hast «${esc(kap.titel)}» abgeschlossen.${r && r.punkte != null ? ` Dein bestes Quiz: ${r.punkte} von ${r.max}.` : ""}</p>
+            <div class="actions">
+              ${naechstes ? `<a class="btn" href="#/kapitel/${naechstes.id}">Nächstes Kapitel ${icon("rechts")}</a>` : ""}
+              <a class="btn ${naechstes ? "secondary" : ""}" href="#/band/${kap.stufe}">Zur Übersicht</a>
+            </div>
+          </div>
+          ${Tiere.bild(S.schueler, { klasse: "abschluss-tier", froh: true })}
+        </section>`}
+      </div>`;
+  }
+
   function resultatText(kap, s) {
     const r = F[kap.id] && F[kap.id].schritte[s.id];
     if (!r) return "";
@@ -273,7 +328,7 @@
           <div class="actions nav">
             ${idx > 0 ? `<a class="btn secondary" href="#/kapitel/${kap.id}/${idx - 1}">${icon("links")} Zurück</a>` : ""}
             <span class="spacer"></span>
-            <a class="btn ${schrittFertig(kap, s) ? "" : "secondary"}" id="weiter" href="${idx + 1 < schritte.length ? `#/kapitel/${kap.id}/${idx + 1}` : `#/kapitel/${kap.id}`}">
+            <a class="btn ${schrittFertig(kap, s) ? "" : "secondary"}" id="weiter" href="${idx + 1 < schritte.length ? `#/kapitel/${kap.id}/${idx + 1}` : `#/kapitel/${kap.id}/fertig`}">
               ${idx + 1 < schritte.length ? `Weiter ${icon("rechts")}` : "Kapitel abschliessen"}</a>
           </div>
         </article>
@@ -350,7 +405,7 @@
       if (vollesQuiz) ctx.fertig({ punkte, max: fragen.length });
       box.innerHTML = `
         <div class="card result">
-          <p>Du hast</p>
+          ${Tiere.bild(S.schueler, { froh: anteil >= 0.5 })}
           <div class="score">${punkte} / ${fragen.length}</div>
           <p>${anteil >= 0.8 ? "Sehr gut, das sitzt." : anteil >= 0.5 ? "Gut! Schau dir die Fehler nochmals an." : "Lies den Lernteil nochmals und versuche es dann wieder."}</p>
           <div class="actions center">
