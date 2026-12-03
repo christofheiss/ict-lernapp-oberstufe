@@ -130,7 +130,8 @@ js/store.js              Datenschicht Demo-Modus (Browser-Speicher)
 js/store-server.js       Datenschicht Server-Modus (Supabase)
 js/app.js                SuS-Ansicht: Login, Bände, Kapitel, Schritte
 js/lehrer.js             Klassen, Codes, Niveau, Fortschritt, Abgaben
-js/lehrer-kapitel.js     Lehrpersonen-Kommentar und Präsentationsmodus
+js/lehrer-kapitel.js     Lehrpersonen-Kommentar
+js/praesentation.js      Präsentationsmodus (Folien, «Wer ist dran?», Timer)
 js/uebungen.js           Interaktive Übungen
 js/python.js             Python im Browser (Pyodide)
 js/kapitel/              Kapitelübersicht und Kapitelinhalte (kapitel-X-Y.js)
@@ -146,4 +147,4 @@ server/tests/            Sicherheitstests für die Datenbank
 
 - Farben stehen als Variablen oben in `css/style.css`. Jeder Band hat eine eigene Farbe (`.band-7`, `.band-8`, `.band-9`).
 - Das Titelbild eines Kapitels ist eine kleine Zeichnung in `js/grafik.js` unter `MOTIVE`.
-- Nach Änderungen an CSS oder JS die Versionsnummer `?v=3` in `index.html` und `lehrer.html` erhöhen, damit die Browser die neuen Dateien laden.
+- Nach Änderungen an CSS oder JS die Versionsnummer `?v=4` in `index.html` und `lehrer.html` erhöhen, damit die Browser die neuen Dateien laden.

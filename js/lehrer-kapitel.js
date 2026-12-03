@@ -1,5 +1,5 @@
 /*
- * Lehrpersonen-Kommentar zu den Kapiteln und Präsentationsmodus für den Beamer.
+ * Lehrpersonen-Kommentar zu den Kapiteln. Der Präsentationsmodus steht in praesentation.js.
  *
  * Inhalte pro Kapitel liegen in js/kapitel/lehrer-X-Y.js als kapitelById("X-Y").lehrer = {
  *   dauer, ziel,
@@ -90,7 +90,7 @@
       </div>
       <div class="tabs lk-tabs" role="tablist">${TABS.map(([t, l]) => `<a class="tab" role="tab" aria-selected="${t === tab}" href="#/thema/${id}/${t}">${l}</a>`).join("")}</div>
       <div id="lk" class="lehrer-kommentar">${{ ueberblick, hintergrund, planung, didaktik, loesungen, folien }[tab](kap)}</div>`;
-    app.querySelectorAll("[data-praes]").forEach((b) => b.onclick = () => praesentieren(kap, b.dataset.praes, Number(b.dataset.start) || 0));
+    app.querySelectorAll("[data-praes]").forEach((b) => b.onclick = () => Praesentation.start(kap, b.dataset.praes, b.dataset.start == null ? -1 : Number(b.dataset.start)));
     document.getElementById("drucken").onclick = () => { document.body.classList.add("druck-kommentar"); window.print(); document.body.classList.remove("druck-kommentar"); };
   }
 
@@ -158,8 +158,16 @@
   function folien(kap) {
     const F = kap.lehrer.folien;
     return `
-      <div class="card"><p>${F.length} Folien für den Beamer. Steuerung: <kbd>→</kbd>/<kbd>Leertaste</kbd> weiter, <kbd>←</kbd> zurück,
-        <kbd>N</kbd> Notizen ein/aus, <kbd>Esc</kbd> beenden. Interaktive Folien funktionieren direkt im Vollbild.</p>
+      <div class="card"><p>${F.length} Folien für den Beamer, dazu ein Titelbild und eine Schlussfolie. Die Inhalte erscheinen nacheinander, die Übungen funktionieren direkt auf der Folie.</p>
+        <table class="vergleich tasten"><tbody>
+          <tr><td><kbd>→</kbd> oder <kbd>Leertaste</kbd></td><td>weiter</td></tr>
+          <tr><td><kbd>←</kbd></td><td>zurück</td></tr>
+          <tr><td><kbd>W</kbd></td><td>Wer ist dran? Lost ein Tier aus deiner Klasse aus. Alle kommen einmal dran, bevor sich jemand wiederholt.</td></tr>
+          <tr><td><kbd>T</kbd></td><td>Timer, jeder Druck gibt eine Minute dazu. Klick auf die Zeit stoppt ihn.</td></tr>
+          <tr><td><kbd>S</kbd></td><td>Inhalte schrittweise oder alle auf einmal</td></tr>
+          <tr><td><kbd>N</kbd></td><td>Notizen. Die Klasse sieht sie auch, wenn der Beamer dein Bild spiegelt.</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>beenden</td></tr>
+        </tbody></table>
         <div class="actions">
           <button class="btn" type="button" data-praes="E">${Grafik.icon("beamer")} Präsentieren (Niveau E)</button>
           <button class="btn secondary" type="button" data-praes="B">${Grafik.icon("beamer")} Präsentieren (Niveau B)</button>
@@ -169,69 +177,6 @@
           <div><strong>${i + 1}. ${esc(T(f.titel, "E"))}</strong>${f.widget ? ` <span class="chip">interaktiv</span>` : ""}${f.niveau ? ` <span class="niveau-badge niveau-${f.niveau}">nur ${f.niveau}</span>` : ""}
           ${f.notiz ? `<p class="hint">${T(f.notiz, "E")}</p>` : ""}</div>
           <button class="btn secondary small" type="button" data-praes="E" data-start="${i}">ab hier</button></div></li>`).join("")}</ol>`;
-  }
-
-  /* ---------- Präsentationsmodus ---------- */
-  function praesentieren(kap, niveau, start) {
-    const alle = kap.lehrer.folien;
-    let liste = alle.filter((f) => !f.niveau || f.niveau === niveau);
-    let nr = Math.min(start, liste.length - 1);
-    let notizen = false;
-    const el = document.createElement("div");
-    el.className = "praes band-" + kap.stufe;
-    el.setAttribute("role", "dialog");
-    el.setAttribute("aria-label", "Präsentation");
-    document.body.appendChild(el);
-
-    function zeige() {
-      const f = liste[nr];
-      el.innerHTML = `
-        <div class="praes-kopf"><span>${kap.stufe}.${kap.nr} ${esc(kap.titel)}</span><span>${nr + 1} / ${liste.length}</span></div>
-        <div class="praes-folie">
-          <h1>${T(f.titel, niveau)}</h1>
-          ${f.text ? `<div class="praes-text">${T(f.text, niveau)}</div>` : ""}
-          ${f.widget ? `<div class="praes-widget card"></div>` : ""}
-        </div>
-        ${notizen && f.notiz ? `<div class="praes-notiz">${T(f.notiz, niveau)}</div>` : ""}
-        <div class="praes-leiste">
-          <button type="button" data-a="zurueck" aria-label="Zurück">${Grafik.icon("links")}</button>
-          <button type="button" data-a="niveau" title="Niveau wechseln">Niveau ${niveau}</button>
-          <button type="button" data-a="notizen">${notizen ? "Notizen aus" : "Notizen"}</button>
-          <button type="button" data-a="ende">Beenden</button>
-          <button type="button" data-a="weiter" aria-label="Weiter">${Grafik.icon("rechts")}</button>
-        </div>`;
-      if (f.widget && window.UEBUNGEN && UEBUNGEN[f.widget]) {
-        UEBUNGEN[f.widget](el.querySelector(".praes-widget"), { niveau, fertig: () => {}, T: (x) => T(x, niveau), esc, optionen: {} });
-      }
-      el.querySelectorAll("[data-a]").forEach((b) => b.onclick = () => aktion(b.dataset.a));
-    }
-    function aktion(a) {
-      if (a === "weiter" && nr < liste.length - 1) nr++;
-      else if (a === "zurueck" && nr > 0) nr--;
-      else if (a === "notizen") notizen = !notizen;
-      else if (a === "niveau") {
-        const aktuell = liste[nr];
-        niveau = niveau === "E" ? "B" : "E";
-        liste = alle.filter((f) => !f.niveau || f.niveau === niveau);
-        nr = Math.max(0, liste.indexOf(aktuell));
-      } else if (a === "ende") return beenden();
-      zeige();
-    }
-    function taste(e) {
-      if (e.target.closest && e.target.closest("input, textarea, select")) return;
-      if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); aktion("weiter"); }
-      else if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); aktion("zurueck"); }
-      else if (e.key === "n" || e.key === "N") aktion("notizen");
-      else if (e.key === "Escape") beenden();
-    }
-    function beenden() {
-      document.removeEventListener("keydown", taste);
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-      el.remove();
-    }
-    document.addEventListener("keydown", taste);
-    if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-    zeige();
   }
 
   window.LehrerKapitel = { zeigeUebersicht, zeigeKapitel };

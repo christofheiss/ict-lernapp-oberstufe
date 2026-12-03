@@ -339,7 +339,7 @@ table.mini.left td { text-align: left; }
 .result .score { font-family: var(--serif); font-size: 4rem; font-weight: 750; line-height: 1.2; margin: 4px 0 8px; }
 
 /* ---------- Übungen ---------- */
-#widget, .praes-widget { border: 1px solid var(--border); padding: 28px; }
+#widget { border: 1px solid var(--border); padding: 28px; }
 .aufgabe { font-size: 1.2rem; text-align: center; margin: 8px 0 16px; }
 .pips { display: flex; gap: 6px; justify-content: center; align-items: center; margin-bottom: 10px; }
 .pip { width: 26px; height: 6px; background: var(--border); }
@@ -473,24 +473,118 @@ table.vergleich th { border-bottom: 2px solid var(--ink); }
 .folie-mini p { margin: 4px 0 0; }
 .folie-mini .btn { flex: none; }
 
-/* Präsentationsmodus */
-.praes { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: flex; flex-direction: column; overflow: auto; }
-.praes-kopf { background: var(--band); color: #1d1f24; display: flex; justify-content: space-between; gap: 16px; padding: 14px 48px; font-family: var(--serif); font-weight: 650; font-size: clamp(1rem, 1.3vw, 1.4rem); }
-.praes-folie { flex: 1; max-width: 1300px; width: 100%; margin: 0 auto; padding: clamp(24px, 4vw, 64px) 48px; font-size: clamp(1.25rem, 2.1vw, 2.1rem); line-height: 1.5; }
-.praes h1 { font-size: clamp(2rem, 4.4vw, 4rem); margin-bottom: .7em; }
-.praes-text p { margin: 0 0 .7em; }
-.praes-text ul, .praes-text ol { padding-left: 1.2em; margin: 0; }
-.praes-text li { margin-bottom: .4em; }
-.praes-text .gross { font-size: 1.5em; }
-.praes-text .code-ex { font-size: .85em; }
-.praes-text .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; align-items: start; }
-.praes-text .frage { background: var(--band-hell); padding: .8em 1em; margin-top: 1em; font-family: var(--serif); }
-.praes-text .frage p:last-child { margin: 0; }
-.praes-widget { font-size: 1.125rem; }
-.praes-notiz { background: var(--warn-soft); padding: 14px 48px; font-size: 1.1rem; }
-.praes-leiste { position: sticky; bottom: 0; display: flex; justify-content: center; gap: 8px; padding: 10px; border-top: 1px solid var(--border); background: var(--surface); }
-.praes-leiste button { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 2px; padding: 8px 16px; font-weight: 600; font-size: 1rem; }
-.praes-leiste button:hover { background: var(--ink); color: var(--ink-text); }
+/* ---------- Präsentation ----------
+   Immer hell (Beamer). Schriftgrössen richten sich nach der Bildfläche, --g passt lange Folien ein. */
+.tasten { margin-top: 12px; }
+.tasten td { padding-top: 7px; padding-bottom: 7px; }
+.tasten td:first-child { white-space: nowrap; }
+.praes {
+  --bg: #fff; --surface: #fff; --surface-2: #f3f3f1; --text: #1d1f24; --muted: #5c6068; --border: #d5d6d3; --ink: #1d1f24; --ink-text: #fff;
+  --accent: #14566b; --accent-text: #fff; --accent-soft: #e3eef1; --ok: #1d7446; --ok-soft: #e2f1e8; --bad: #b3262e; --bad-soft: #f9e6e6; --warn: #7a5200; --warn-soft: #fcf1d6; --focus: #14566b;
+  position: fixed; inset: 0; z-index: 100; background: #fff; color: #1d1f24; display: flex; flex-direction: column; overflow: hidden;
+}
+.praes.band-7 { --band-hell: #e3f4ec; }
+.praes.band-8 { --band-hell: #fef0dc; }
+.praes.band-9 { --band-hell: #e6effc; }
+.praes-buehne { --s: min(2.35vw, 4.2vh); flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; font-size: calc(var(--s) * var(--g, 1)); line-height: 1.42; }
+.praes h1 { margin: 0; letter-spacing: -.015em; }
+
+/* Titelbild und Schluss */
+.art-start, .art-ende { background: var(--band); }
+.f-start { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: calc(var(--s) * 1.5); padding: calc(var(--s) * 2); }
+.f-start h1, .f-ende h1 { font-size: 3.1em; line-height: 1.08; margin: .15em 0 .35em; }
+.f-start p, .f-ende p { margin: 0 0 .5em; font-size: 1.15em; }
+.f-start .cover { max-height: 100%; }
+.f-ende { flex: 1; min-height: 0; display: grid; grid-template-rows: 1fr auto; padding: calc(var(--s) * 2) calc(var(--s) * 2) 0; text-align: center; align-items: center; }
+.f-adresse { display: inline-block; background: #1d1f24; color: #fff; padding: .45em .9em; margin-top: .4em !important; font-weight: 650; overflow-wrap: anywhere; }
+.f-tiere { display: flex; justify-content: center; gap: calc(var(--s) * 2); }
+.f-tiere .tier { width: min(22vw, 34vh); margin-bottom: max(-5vh, -3vw); }
+
+/* Inhaltsfolie: farbiger Titelblock mit Ausschnitt aus dem Titelbild */
+.f-kopf { flex: none; position: relative; background: var(--band); color: #1d1f24; display: flex; align-items: center; min-height: calc(var(--s) * 5.6); padding: calc(var(--s) * .8) calc(var(--s) * 11) calc(var(--s) * .8) calc(var(--s) * 2); overflow: hidden; }
+.f-kopf h1 { font-size: calc(var(--s) * 2.35); line-height: 1.1; }
+.f-kopf .cover { position: absolute; right: calc(var(--s) * 1); top: 50%; width: calc(var(--s) * 9); transform: translateY(-50%); }
+.f-inhalt { flex: 1; min-height: 0; overflow: auto; padding: calc(var(--s) * 1.3) calc(var(--s) * 2); display: flex; flex-direction: column; }
+.f-inhalt > .praes-widget { width: auto; max-width: none; }
+.f-inhalt > .praes-text { width: 100%; max-width: calc(var(--s) * 44); }
+.f-inhalt > * { margin-top: auto; margin-bottom: auto; flex: none; }
+.praes-text p { margin: 0 0 .6em; }
+.praes-text > :last-child, .praes-text .frage p:last-child { margin-bottom: 0; }
+.praes-text .gross { font-size: 1.75em; line-height: 1.3; font-weight: 600; }
+.praes-text .code-ex { font-size: .95em; background: #1d1f24; color: #f4f4f1; padding: .8em 1em; margin: 0 0 .7em; }
+.praes-text code { font-size: .92em; background: var(--band-hell); padding: .05em .3em; }
+.praes-text ul, .praes-text ol { list-style: none; padding: 0; margin: 0; counter-reset: p; }
+.praes-text li { counter-increment: p; position: relative; padding-left: 2em; margin-bottom: .55em; }
+.praes-text li::before { content: ""; position: absolute; left: 0; top: .22em; width: 1em; height: 1em; background: var(--band); }
+.praes-text ol li::before { content: counter(p); width: 1.45em; height: 1.45em; top: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 700; line-height: 1; }
+.praes-text li:has(> .icon:first-child)::before { display: none; }
+.praes-text li > .icon:first-child { position: absolute; left: 0; top: .05em; }
+.praes-text .icon { width: 1.35em; height: 1.35em; vertical-align: -.3em; }
+.praes-text p > .tier { width: 3.6em; vertical-align: middle; }
+.praes-text table.mini { margin: 0 0 .7em; font-size: 1.1em; }
+.praes-text table.mini th, .praes-text table.mini td { border: 2px solid #1d1f24; padding: .3em .75em; }
+.praes-text table.mini th { background: var(--band); font-family: var(--serif); }
+.praes-text .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4em; align-items: center; }
+.feld { display: inline-block; width: .95em; height: .95em; border: 2px solid #1d1f24; vertical-align: -.1em; }
+.feld.voll { background: #1d1f24; }
+
+/* Frage als Sprechblase */
+.frage-box { display: flex; align-items: center; gap: 1.3em; margin-top: .7em; }
+.frage-box > .tier { width: 5.4em; flex: none; }
+.frage-box .frage { position: relative; background: var(--band); padding: .75em 1.1em; font-family: var(--serif); font-weight: 600; font-size: 1.12em; line-height: 1.32; }
+.frage-box .frage::before { content: ""; position: absolute; left: -.75em; top: 50%; margin-top: -.55em; border: .55em solid transparent; border-left: 0; border-right: .8em solid var(--band); }
+.zwei .frage-box { margin: 0; gap: 1em; }
+.zwei .frage-box > .tier { width: 3.6em; }
+
+/* Zusammenfassung dunkel, Übung auf heller Bandfarbe */
+.art-merke { background: #1d1f24; color: #fff; }
+.art-merke code { background: #3a3d45; }
+.art-merke .praes-text table.mini th { color: #1d1f24; }
+.art-merke .frage { color: #1d1f24; }
+.art-widget { background: var(--band-hell); }
+.praes-widget { background: #fff; border: 0; padding: 18px 24px; font-size: 1.125rem; }
+.art-widget .f-kopf { min-height: calc(var(--s) * 4.2); padding-top: calc(var(--s) * .5); padding-bottom: calc(var(--s) * .5); }
+.art-widget .f-kopf h1 { font-size: calc(var(--s) * 1.9); text-wrap: wrap; }
+.art-widget .f-kopf .cover { width: calc(var(--s) * 6); }
+.art-widget .f-inhalt { padding-top: calc(var(--s) * .8); padding-bottom: calc(var(--s) * .8); }
+.praes-widget .btn, .praes-widget input { font-size: 1em; }
+
+/* Einblenden */
+.verdeckt { visibility: hidden; }
+@keyframes rein-r { from { transform: translateX(7vw); opacity: 0; } }
+@keyframes rein-l { from { transform: translateX(-7vw); opacity: 0; } }
+@keyframes auf { from { transform: translateY(.9em); opacity: 0; } }
+@keyframes plopp { 0% { transform: scale(.4); } 60% { transform: scale(1.12); } 100% { transform: none; } }
+@keyframes pulsieren { 50% { background: #b3262e; color: #fff; } }
+@media (prefers-reduced-motion: no-preference) {
+  .von-rechts .f-kopf h1, .von-rechts .f-start > div { animation: rein-r .45s cubic-bezier(.2, .8, .2, 1) both; }
+  .von-links .f-kopf h1, .von-links .f-start > div { animation: rein-l .45s cubic-bezier(.2, .8, .2, 1) both; }
+  .von-rechts .praes-text > :not(.verdeckt):not(ul):not(ol):not(.zwei), .von-rechts .praes-text li:not(.verdeckt), .von-rechts .zwei > :not(.verdeckt), .praes-widget { animation: auf .4s cubic-bezier(.2, .8, .2, 1) both; }
+  .frage-box:not(.verdeckt) > .tier { animation: plopp .5s .1s both; }
+  .f-tiere .tier { animation: auftauchen .7s cubic-bezier(.2, .9, .3, 1.15) both; }
+  .f-tiere .tier:nth-child(2) { animation-delay: .15s; }
+  .f-tiere .tier:nth-child(3) { animation-delay: .3s; }
+  .f-start .cover > :not(.b):not([transform]) { animation: huepfen .6s ease-in-out both; animation-delay: calc(.35s + var(--i, 0) * 32ms); }
+  .los-tier.gewonnen { animation: plopp .5s both; }
+  .praes-timer.um { animation: pulsieren 1s ease-in-out 6; }
+}
+
+/* Timer, Auslosung, Leiste */
+.praes-timer { position: absolute; top: calc(min(2.35vw, 4.2vh) * 1.1); right: calc(min(2.35vw, 4.2vh) * 1.4); z-index: 3; border: 0; background: #1d1f24; color: #fff; font-family: var(--serif); font-weight: 700; font-size: min(4.6vw, 8vh); line-height: 1; padding: .28em .45em; font-variant-numeric: tabular-nums; }
+.praes-timer[hidden], .praes-los[hidden], .praes-notiz[hidden] { display: none; }
+.praes-los { position: absolute; inset: 0; z-index: 4; background: var(--band); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; padding: 24px; font-size: 1.3rem; }
+.praes-los h2 { font-size: min(8vw, 12vh); margin: 0; line-height: 1.1; }
+.praes-los p { margin: 0; }
+.los-tier { width: min(46vh, 70vw); }
+.los-klassen { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; }
+.praes-notiz { flex: none; background: var(--warn-soft); padding: 14px 48px; font-size: 1.15rem; max-height: 26vh; overflow: auto; }
+.praes-fortschritt { flex: none; height: 6px; background: #3a3d45; }
+.praes-fortschritt span { display: block; height: 100%; background: var(--band); transition: width .4s; }
+.praes-leiste { flex: none; display: flex; align-items: center; gap: 4px; padding: 6px 12px; background: #1d1f24; color: #fff; font-size: 1rem; }
+.praes-leiste button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; color: #fff; padding: 8px 12px; }
+.praes-leiste button:hover, .praes-leiste button[aria-pressed="true"] { background: #3a3d45; }
+.praes-leiste :focus-visible { outline-color: var(--band); }
+.praes-nr { padding: 0 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- Druck ---------- */
 .print-only { display: none; }
@@ -564,9 +658,16 @@ table.vergleich th { border-bottom: 2px solid var(--ink); }
   .pixel-codes code { height: 27px; font-size: .8rem; letter-spacing: .02em; padding: 0 3px; }
   .smileys { width: 100%; }
   .smileys button { flex: 1; width: auto; }
-  .praes-kopf, .praes-notiz { padding-left: 20px; padding-right: 20px; }
-  .praes-folie { padding: 24px 20px; }
-  .praes-text .zwei { grid-template-columns: 1fr; }
-  .praes-leiste button { padding: 8px 10px; }
+  .praes-buehne { --s: 18px; }
+  .praes-notiz { padding: 12px 16px; }
+  .praes-text .zwei, .f-start { grid-template-columns: 1fr; }
+  .f-kopf { padding-right: 18px; padding-left: 18px; }
+  .f-kopf .cover { display: none; }
+  .f-inhalt { padding: 18px; }
+  .frage-box > .tier { width: 2.8em; }
+  .f-start h1, .f-ende h1 { font-size: 2.2em; }
+  .praes-leiste { padding: 4px; gap: 0; }
+  .praes-leiste button { padding: 10px 9px; }
+  .praes-leiste button span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
