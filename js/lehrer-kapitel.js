@@ -42,7 +42,7 @@
   }
 
   async function mitInhalten(app, fn) {
-    app.innerHTML = `<p class="hint">⏳ Inhalte werden geladen …</p>`;
+    app.innerHTML = `<p class="hint">Inhalte werden geladen …</p>`;
     try { await inhalteLaden(); }
     catch (e) { app.innerHTML = `<div class="card"><h2>Inhalte nicht verfügbar</h2><p class="error">${esc(e.message)}</p></div>`; return; }
     fn();
@@ -56,17 +56,17 @@
     app.innerHTML = `
       <h1>Themen & Unterricht</h1>
       <p class="lead">Hintergrundwissen, Planung, Lösungen und Folien zu jedem Kapitel.</p>
-      ${leer ? `<div class="hinweis-box">ℹ️ Die Lehrpersonen-Inhalte liegen geschützt in der Datenbank. ${Store.modus === "demo"
+      ${leer ? `<div class="hinweis-box">Die Lehrpersonen-Inhalte liegen geschützt in der Datenbank. ${Store.modus === "demo"
         ? "Im Demo-Modus sind sie nur verfügbar, wenn die Datei <code>privat/lehrer-inhalte.js</code> lokal vorhanden ist."
         : "Es wurden noch keine Inhalte hochgeladen (siehe server/EINRICHTEN.md)."}</div>` : ""}
       <div class="tabs">${[7, 8, 9].map((s) => `<a class="tab" aria-selected="${s === stufe}" href="#/themen/${s}">${s}. Klasse</a>`).join("")}</div>
       <div class="grid">${liste.map((k) => {
         const bereit = !!k.lehrer;
-        return `<${bereit ? "a" : "div"} class="card topic-card ${bereit ? "" : "locked"}" ${bereit ? `href="#/thema/${k.id}"` : ""}>
-          <div class="topic-top"><span class="topic-icon" aria-hidden="true">${k.icon}</span><span class="kap-nr">Kapitel ${k.stufe}.${k.nr}</span></div>
+        return `<${bereit ? "a" : "div"} class="topic-card ${bereit ? "" : "locked"}" ${bereit ? `href="#/thema/${k.id}"` : ""}>
+          ${Grafik.cover(k)}<span class="kap-nr">Kapitel ${k.stufe}.${k.nr}</span>
           <h3>${esc(k.titel)}</h3><p>${esc(k.kurz)}</p>
-          <div class="chips">${k.bereiche.map((b) => `<span class="chip">${b}</span>`).join("")}</div>
-          <span class="bar-label">${bereit ? `${esc(k.lehrer.dauer)} · Kommentar und Folien bereit` : "In Vorbereitung"}</span>
+          <div class="bereiche">${k.bereiche.map((b) => esc(BEREICHE[b])).join(", ")}</div>
+          <span class="bar-label">${bereit ? `${esc(k.lehrer.dauer)}, Kommentar und Folien` : "In Vorbereitung"}</span>
         </${bereit ? "a" : "div"}>`;
       }).join("")}</div>`;
   }
@@ -79,13 +79,13 @@
     const L = kap.lehrer;
     tab = TABS.some(([t]) => t === tab) ? tab : "ueberblick";
     app.innerHTML = `
-      <a class="back" href="#/themen/${kap.stufe}">← Themen ${kap.stufe}. Klasse</a>
+      <nav class="krumen" aria-label="Sie sind hier"><a href="#/themen/${kap.stufe}">Themen ${kap.stufe}. Klasse</a><span aria-current="page">${esc(kap.titel)}</span></nav>
       <div class="kap-head between">
-        <div class="kap-head"><span class="topic-icon big" aria-hidden="true">${kap.icon}</span>
-          <div><span class="kap-nr">Kapitel ${kap.stufe}.${kap.nr} · ${esc(L.dauer)}</span><h1>${esc(kap.titel)}</h1></div></div>
+        <div class="kap-head">${Grafik.cover(kap)}
+          <div><span class="kap-nr">Kapitel ${kap.stufe}.${kap.nr}, ${esc(L.dauer)}</span><h1>${esc(kap.titel)}</h1></div></div>
         <div class="actions">
-          <button class="btn" type="button" data-praes="E">▶ Präsentieren</button>
-          <button class="btn secondary" type="button" id="drucken">🖨 Drucken</button>
+          <button class="btn" type="button" data-praes="E">${Grafik.icon("beamer")} Präsentieren</button>
+          <button class="btn secondary" type="button" id="drucken">${Grafik.icon("drucken")} Drucken</button>
         </div>
       </div>
       <div class="tabs lk-tabs" role="tablist">${TABS.map(([t, l]) => `<a class="tab" role="tab" aria-selected="${t === tab}" href="#/thema/${id}/${t}">${l}</a>`).join("")}</div>
@@ -128,7 +128,7 @@
     return `
       ${D.fehlvorstellungen && D.fehlvorstellungen.length ? `<div class="card"><h3>Typische Fehlvorstellungen</h3>
         <table class="vergleich"><thead><tr><th>SuS denken oft …</th><th>Richtig ist …</th></tr></thead>
-        <tbody>${D.fehlvorstellungen.map((f) => `<tr><td>❌ ${f.falsch}</td><td>✅ ${f.richtig}</td></tr>`).join("")}</tbody></table></div>` : ""}
+        <tbody>${D.fehlvorstellungen.map((f) => `<tr><td>${f.falsch}</td><td>${f.richtig}</td></tr>`).join("")}</tbody></table></div>` : ""}
       <div class="grid2">
         <div class="card niveau-karte-B"><h3><span class="niveau-badge niveau-B">B</span> Für schwache SuS</h3><ul>${D.B.map((x) => `<li>${x}</li>`).join("")}</ul></div>
         <div class="card niveau-karte-E"><h3><span class="niveau-badge niveau-E">E</span> Für starke SuS</h3><ul>${D.E.map((x) => `<li>${x}</li>`).join("")}</ul></div>
@@ -143,7 +143,7 @@
       ["B", "E"].forEach((n) => {
         const fragen = q.fragen.filter((f) => !f.nur || f.nur === n);
         teile.push(`<div class="card"><h3>${esc(T(q.titel, n))} <span class="niveau-badge niveau-${n}">${n}</span></h3><ol class="loesung-liste">${fragen.map((f) =>
-          `<li><div>${T(f.frage, n)}</div><div class="loesung">✅ ${T(f.optionen, n)[T(f.richtig, n)]}</div>${f.erklaerung ? `<div class="hint">${T(f.erklaerung, n)}</div>` : ""}</li>`).join("")}</ol></div>`);
+          `<li><div>${T(f.frage, n)}</div><div class="loesung">${Grafik.icon("check")} ${T(f.optionen, n)[T(f.richtig, n)]}</div>${f.erklaerung ? `<div class="hint">${T(f.erklaerung, n)}</div>` : ""}</li>`).join("")}</ol></div>`);
       });
     });
     (kap.schritte || []).filter((s) => s.typ === "python").forEach((p) => {
@@ -161,13 +161,13 @@
       <div class="card"><p>${F.length} Folien für den Beamer. Steuerung: <kbd>→</kbd>/<kbd>Leertaste</kbd> weiter, <kbd>←</kbd> zurück,
         <kbd>N</kbd> Notizen ein/aus, <kbd>Esc</kbd> beenden. Interaktive Folien funktionieren direkt im Vollbild.</p>
         <div class="actions">
-          <button class="btn" type="button" data-praes="E">▶ Präsentieren (Niveau E)</button>
-          <button class="btn secondary" type="button" data-praes="B">▶ Präsentieren (Niveau B)</button>
+          <button class="btn" type="button" data-praes="E">${Grafik.icon("beamer")} Präsentieren (Niveau E)</button>
+          <button class="btn secondary" type="button" data-praes="B">${Grafik.icon("beamer")} Präsentieren (Niveau B)</button>
         </div></div>
       <ol class="folien-liste">${F.map((f, i) => `
         <li class="card"><div class="folie-mini">
           <div><strong>${i + 1}. ${esc(T(f.titel, "E"))}</strong>${f.widget ? ` <span class="chip">interaktiv</span>` : ""}${f.niveau ? ` <span class="niveau-badge niveau-${f.niveau}">nur ${f.niveau}</span>` : ""}
-          ${f.notiz ? `<p class="hint">🗒 ${T(f.notiz, "E")}</p>` : ""}</div>
+          ${f.notiz ? `<p class="hint">${T(f.notiz, "E")}</p>` : ""}</div>
           <button class="btn secondary small" type="button" data-praes="E" data-start="${i}">ab hier</button></div></li>`).join("")}</ol>`;
   }
 
@@ -178,7 +178,7 @@
     let nr = Math.min(start, liste.length - 1);
     let notizen = false;
     const el = document.createElement("div");
-    el.className = "praes";
+    el.className = "praes band-" + kap.stufe;
     el.setAttribute("role", "dialog");
     el.setAttribute("aria-label", "Präsentation");
     document.body.appendChild(el);
@@ -186,19 +186,19 @@
     function zeige() {
       const f = liste[nr];
       el.innerHTML = `
+        <div class="praes-kopf"><span>${kap.stufe}.${kap.nr} ${esc(kap.titel)}</span><span>${nr + 1} / ${liste.length}</span></div>
         <div class="praes-folie">
-          <div class="praes-kopf"><span>${kap.icon} ${esc(kap.titel)}</span><span>${nr + 1} / ${liste.length}</span></div>
           <h1>${T(f.titel, niveau)}</h1>
           ${f.text ? `<div class="praes-text">${T(f.text, niveau)}</div>` : ""}
           ${f.widget ? `<div class="praes-widget card"></div>` : ""}
         </div>
-        ${notizen && f.notiz ? `<div class="praes-notiz">🗒 ${T(f.notiz, niveau)}</div>` : ""}
+        ${notizen && f.notiz ? `<div class="praes-notiz">${T(f.notiz, niveau)}</div>` : ""}
         <div class="praes-leiste">
-          <button type="button" data-a="zurueck" aria-label="Zurück">←</button>
+          <button type="button" data-a="zurueck" aria-label="Zurück">${Grafik.icon("links")}</button>
           <button type="button" data-a="niveau" title="Niveau wechseln">Niveau ${niveau}</button>
           <button type="button" data-a="notizen">${notizen ? "Notizen aus" : "Notizen"}</button>
           <button type="button" data-a="ende">Beenden</button>
-          <button type="button" data-a="weiter" aria-label="Weiter">→</button>
+          <button type="button" data-a="weiter" aria-label="Weiter">${Grafik.icon("rechts")}</button>
         </div>`;
       if (f.widget && window.UEBUNGEN && UEBUNGEN[f.widget]) {
         UEBUNGEN[f.widget](el.querySelector(".praes-widget"), { niveau, fertig: () => {}, T: (x) => T(x, niveau), esc, optionen: {} });

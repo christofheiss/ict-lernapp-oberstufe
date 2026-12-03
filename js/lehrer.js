@@ -131,13 +131,13 @@
     const liste = await Store.klassen();
     app.innerHTML = `
       <h1>Meine Klassen</h1>
-      ${Store.modus === "demo" ? `<div class="hinweis-box">ℹ️ <strong>Demo-Modus:</strong> Daten werden nur in diesem Browser gespeichert. Für den Unterricht mit eigenen Geräten der SuS braucht es den Server (siehe README).</div>` : ""}
-      <div class="grid">
+      ${Store.modus === "demo" ? `<div class="hinweis-box"><strong>Demo-Modus:</strong> Daten werden nur in diesem Browser gespeichert. Für den Unterricht mit eigenen Geräten der SuS braucht es den Server (siehe README).</div>` : ""}
+      <div class="klassen-grid">
         ${liste.map((k) => `
-          <a class="card topic-card" href="#/klasse/${k.code}">
-            <div class="topic-top"><span class="kap-nr">${k.stufe}. Klasse</span><span class="niveau-badge niveau-${k.niveau}">Niveau ${k.niveau}</span></div>
+          <a class="klasse-karte band-${k.stufe}" href="#/klasse/${k.code}">
+            <div class="kap-nr"><span>${k.stufe}. Klasse</span><span class="niveau-badge">Niveau ${k.niveau}</span></div>
             <h3>${esc(k.name)}</h3>
-            <p>Klassencode <code>${k.code}</code> · ${Object.keys(k.schueler).length} SuS</p>
+            <p>Klassencode <code>${k.code}</code>, ${Object.keys(k.schueler).length} SuS</p>
           </a>`).join("") || `<p class="hint">Noch keine Klassen. Lege unten eine an.</p>`}
       </div>
 
@@ -187,13 +187,13 @@
         <div class="actions">
           <label class="inline">Niveau der Klasse
             <select id="klNiveau"><option value="B" ${k.niveau === "B" ? "selected" : ""}>B</option><option value="E" ${k.niveau === "E" ? "selected" : ""}>E</option></select></label>
-          <button class="btn secondary" id="drucken" type="button">🖨 Codeliste drucken</button>
+          <button class="btn secondary" id="drucken" type="button">${Grafik.icon("drucken")} Codeliste drucken</button>
         </div>
       </div>
 
       <h2>Fortschritt</h2>
       <div class="table-wrap"><table class="matrix">
-        <thead><tr><th>Code</th><th>Niveau</th>${kap.map((c) => `<th title="${esc(c.titel)}">${c.icon} ${c.stufe}.${c.nr}</th>`).join("")}<th>Zuletzt aktiv</th></tr></thead>
+        <thead><tr><th>Code</th><th>Niveau</th>${kap.map((c) => `<th title="${esc(c.titel)}">Kapitel ${c.stufe}.${c.nr}</th>`).join("")}<th>Zuletzt aktiv</th></tr></thead>
         <tbody>${sus.map((s) => {
           const n = s.niveau || k.niveau;
           const f = fort[s.code] || {};
@@ -269,7 +269,7 @@
     if (!s) { location.hash = `#/klasse/${klassencode}`; return; }
     const n = s.niveau || k.niveau;
     const f = (await Store.klassenFortschritt(klassencode))[code] || {};
-    const smiley = ["😟 noch nicht", "🙂 mit Hilfe", "😎 sicher"];
+    const smiley = ["noch nicht", "mit Hilfe", "sicher"];
 
     app.innerHTML = `
       <a class="back" href="#/klasse/${klassencode}">← ${esc(k.name)}</a>
@@ -280,12 +280,12 @@
         const selbst = lk && d[lk.id] && d[lk.id].selbst;
         const ichKann = lk ? lk.ichKann.filter((x) => !x.nur || x.nur === n) : [];
         return `<div class="card sus-kap">
-          <h3>${kap.icon} ${kap.stufe}.${kap.nr} ${esc(kap.titel)}</h3>
+          <h3>${kap.stufe}.${kap.nr} ${esc(kap.titel)}</h3>
           <ul class="sus-steps">${schritteFuer(kap, n).map((st) => {
             const r = d[st.id];
-            return `<li class="${r && r.fertig ? "done" : ""}">${r && r.fertig ? "✅" : "⬜"} ${esc(T(st.titel, n))}
+            return `<li class="${r && r.fertig ? "done" : ""}">${r && r.fertig ? Grafik.icon("check") : `<span class="offen" aria-hidden="true">–</span>`} ${esc(T(st.titel, n))}
               ${r && r.punkte != null ? ` <strong>${r.punkte}/${r.max}</strong>` : ""}
-              ${r && r.datei ? ` <small>📎 ${esc(r.datei)}</small>` : ""}
+              ${r && r.datei ? ` <small>Datei: ${esc(r.datei)}</small>` : ""}
               ${r && r.geloest ? ` <small>(${Object.keys(r.geloest).length} Aufgaben gelöst)</small>` : ""}</li>`;
           }).join("")}</ul>
           ${selbst ? `<h4>Selbsteinschätzung</h4><ul class="selbst">${ichKann.map((x, i) => `<li>${esc(T(x.text, n))}: <strong>${selbst[i] != null ? smiley[selbst[i]] : "–"}</strong></li>`).join("")}</ul>` : ""}

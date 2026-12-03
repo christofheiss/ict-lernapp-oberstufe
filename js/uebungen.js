@@ -41,7 +41,7 @@
       $("#bits").innerHTML = bits.map((b, i) => `
         <div class="bit"><small>${werte[i]}</small>
           <button type="button" aria-pressed="${!!b}" data-i="${i}" ${sperren ? "disabled" : ""} aria-label="Bit mit Wert ${werte[i]}">${b}</button>
-          <small class="lamp">${b ? "💡" : "⚫"}</small></div>`).join("");
+          <small class="lamp">${Grafik.icon(b ? "lampeAn" : "lampeAus")}</small></div>`).join("");
       el.querySelectorAll(".bit button").forEach((btn) => btn.onclick = () => {
         bits[btn.dataset.i] ^= 1;
         zeichneBits(false);
@@ -69,7 +69,7 @@
         $("#aufgabe").innerHTML = B
           ? `Schalte die Lampen so, dass die Zahl <strong>${a.zahl}</strong> entsteht.`
           : `Stelle die Zahl <strong>${a.zahl}</strong> binär ein.`;
-        $("#eingabe").innerHTML = B ? `<button type="button" class="btn secondary" id="tipp">💡 Tipp</button>` : "";
+        $("#eingabe").innerHTML = B ? `<button type="button" class="btn secondary" id="tipp">Tipp</button>` : "";
         if (B) $("#tipp").onclick = () => {
           const groesste = werte.find((w) => w <= a.zahl);
           $("#fb").innerHTML = `<div class="feedback">Beginne links: Welche ist die grösste Zahl, die noch in ${a.zahl} passt? Es ist die <strong>${groesste}</strong>. Schalte sie ein. Dann rechne weiter.</div>`;
@@ -94,7 +94,7 @@
       nr++;
       fortschritt($("#pips"), nr, aufgaben.length);
       if (nr >= aufgaben.length) {
-        $("#fb").innerHTML = `<div class="feedback ok"><strong>Geschafft! 🎉</strong> ${B ? "Du kannst Zahlen mit 0 und 1 darstellen." : "Mit 8 Bits (1 Byte) kannst du die Zahlen 0 bis 255 darstellen."}</div>`;
+        $("#fb").innerHTML = `<div class="feedback ok"><strong>Geschafft.</strong> ${B ? "Du kannst Zahlen mit 0 und 1 darstellen." : "Mit 8 Bits (1 Byte) kannst du die Zahlen 0 bis 255 darstellen."}</div>`;
         $("#eingabe").innerHTML = "";
         ctx.fertig();
       } else {
@@ -158,7 +158,7 @@
       }
       phase = 2;
       $("#pruefen").remove();
-      $("#fb").innerHTML = `<div class="feedback ok"><strong>Super!</strong> Du hast das Bild ${B ? "gefunden: ein Herz ❤️" : "entschlüsselt: ein Haus 🏠"}.</div>`;
+      $("#fb").innerHTML = `<div class="feedback ok"><strong>Richtig.</strong> Du hast das Bild ${B ? "gefunden: ein Herz" : "entschlüsselt: ein Haus"}.</div>`;
       const richtig = n * n;
       $("#frage2").innerHTML = `
         <div class="card inner">
@@ -170,7 +170,7 @@
             ${B ? "" : `<input type="number" id="bytesAntwort" placeholder="Bytes" aria-label="Anzahl Bytes">`}
             <button type="button" class="btn" id="p2">Prüfen</button>
           </div>
-          ${B ? `<details class="tipp"><summary>💡 Tipp</summary>Rechne ${n} × ${n}.</details>` : ""}
+          ${B ? `<details class="tipp"><summary>Tipp</summary>Rechne ${n} × ${n}.</details>` : ""}
           <div id="fb2" role="status"></div>
         </div>`;
       $("#p2").onclick = () => {
@@ -320,7 +320,7 @@
       nr++;
       fortschritt($("#pips"), nr, aufgaben.length);
       if (nr >= aufgaben.length) {
-        $("#fb").innerHTML = `<div class="feedback ok"><strong>Geschafft! 🎉</strong> Du findest dich in einer Tabelle zurecht.</div>`;
+        $("#fb").innerHTML = `<div class="feedback ok"><strong>Geschafft.</strong> Du findest dich in einer Tabelle zurecht.</div>`;
         ctx.fertig();
       } else {
         $("#fb").innerHTML = `<div class="feedback ok"><strong>Richtig!</strong> <button type="button" class="btn" id="naechste">Weiter</button></div>`;

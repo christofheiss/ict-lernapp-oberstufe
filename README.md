@@ -121,7 +121,9 @@ Schritt-Typen: `lesen`, `uebung` (Widgets in `js/uebungen.js`), `quiz`, `auftrag
 ```
 index.html               SuS-Ansicht
 lehrer.html              Lehrpersonen-Übersicht
-css/style.css            Gestaltung (hell/dunkel, Handy-tauglich)
+css/style.css            Gestaltung (Farben und Schriften oben als Variablen)
+fonts/                   Schriften Aleo und Source Sans 3 (lokal, SIL Open Font License)
+js/grafik.js             Icons und Titelbilder der Kapitel (eigene SVG-Zeichnungen)
 js/config.js             Einstellungen (Server-Adresse und Schlüssel)
 js/store.js              Datenschicht Demo-Modus (Browser-Speicher)
 js/store-server.js       Datenschicht Server-Modus (Supabase)
@@ -138,3 +140,9 @@ server/schema.sql        Datenbank, Zugriffsregeln und Funktionen (Supabase)
 server/EINRICHTEN.md     Schritt-für-Schritt-Anleitung für den Server
 server/tests/            Sicherheitstests für die Datenbank
 ```
+
+## Gestaltung ändern
+
+- Farben stehen als Variablen oben in `css/style.css`. Jeder Band hat eine eigene Farbe (`.band-7`, `.band-8`, `.band-9`).
+- Das Titelbild eines Kapitels ist eine kleine Zeichnung in `js/grafik.js` unter `MOTIVE`.
+- Nach Änderungen an CSS oder JS die Versionsnummer `?v=2` in `index.html` und `lehrer.html` erhöhen, damit die Browser die neuen Dateien laden.

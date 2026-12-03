@@ -62,14 +62,14 @@
       ${schritt.intro ? `<div class="card" data-vorlesen>${vorleseKnopf()}${T(schritt.intro)}</div>` : ""}
       <div class="py-tabs" id="tabs"></div>
       <div class="card" id="aufgabe"></div>
-      <p class="hint" id="ladeHinweis">⏳ Python wird geladen …</p>`;
+      <p class="hint" id="ladeHinweis">Python wird geladen …</p>`;
     const $ = (s) => box.querySelector(s);
 
-    ladePyodide().then(() => { $("#ladeHinweis").textContent = ""; }, (e) => { $("#ladeHinweis").textContent = "⚠️ " + e.message; });
+    ladePyodide().then(() => { $("#ladeHinweis").textContent = ""; }, (e) => { $("#ladeHinweis").textContent = e.message; });
 
     function tabs() {
       $("#tabs").innerHTML = aufgaben.map((a, i) =>
-        `<button type="button" class="${i === nr ? "cur" : ""} ${geloest[a.id] ? "done" : ""}" data-i="${i}">${geloest[a.id] ? "✅" : i + 1}</button>`).join("");
+        `<button type="button" class="${i === nr ? "cur" : ""} ${geloest[a.id] ? "done" : ""}" data-i="${i}">${geloest[a.id] ? Grafik.icon("check") : i + 1}</button>`).join("");
       box.querySelectorAll("#tabs button").forEach((b) => b.onclick = () => { nr = +b.dataset.i; zeige(); });
     }
 
@@ -79,13 +79,13 @@
       const code = codes[a.id] ?? T(a.start);
       $("#aufgabe").innerHTML = `
         <div data-vorlesen>${vorleseKnopf()}<h3>Aufgabe ${nr + 1}: ${esc(T(a.titel))}</h3><div class="text">${T(a.text)}</div></div>
-        ${a.tipp ? `<details class="tipp"><summary>💡 Tipp</summary>${T(a.tipp)}</details>` : ""}
+        ${a.tipp ? `<details class="tipp"><summary>Tipp</summary>${T(a.tipp)}</details>` : ""}
         <label class="sr-only" for="code">Code</label>
         <textarea id="code" class="code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.max(5, code.split("\n").length + 2)}">${esc(code)}</textarea>
         <div class="actions">
-          <button type="button" class="btn secondary" id="run">▶ Ausführen</button>
-          <button type="button" class="btn" id="check">✓ Prüfen</button>
-          <button type="button" class="btn secondary" id="reset" title="Startcode wiederherstellen">↺ Neu</button>
+          <button type="button" class="btn secondary" id="run">${Grafik.icon("start")} Ausführen</button>
+          <button type="button" class="btn" id="check">${Grafik.icon("check")} Prüfen</button>
+          <button type="button" class="btn secondary" id="reset" title="Startcode wiederherstellen">${Grafik.icon("neu")} Neu</button>
         </div>
         <pre class="console" id="out" aria-live="polite">Hier erscheint die Ausgabe.</pre>
         <div id="fb" role="status"></div>`;
@@ -102,7 +102,7 @@
       ta.addEventListener("change", () => ctx.speicherZwischenstand({ codes, geloest, fertig: alleGeloest() }));
 
       const lauf = async () => {
-        $("#out").textContent = "⏳ läuft …";
+        $("#out").textContent = "läuft …";
         $("#out").classList.remove("err");
         const r = await ausfuehren(ta.value);
         $("#out").textContent = (r.ausgabe || (r.ok ? "(keine Ausgabe)" : "")) + (r.ok ? "" : "\n" + r.fehler);
@@ -131,7 +131,7 @@
           ctx.speicherZwischenstand({ codes, geloest, fertig: alleGeloest() });
           tabs();
           const weiter = aufgaben.findIndex((x) => !geloest[x.id]);
-          $("#fb").innerHTML = `<div class="feedback ok"><strong>Richtig! 🎉</strong> ${weiter >= 0 ? `<button type="button" class="btn" id="nx">Nächste Aufgabe</button>` : "Du hast alle Aufgaben gelöst!"}</div>`;
+          $("#fb").innerHTML = `<div class="feedback ok"><strong>Richtig.</strong> ${weiter >= 0 ? `<button type="button" class="btn" id="nx">Nächste Aufgabe</button>` : "Du hast alle Aufgaben gelöst!"}</div>`;
           if (weiter >= 0) $("#nx").onclick = () => { nr = weiter; zeige(); };
         } else {
           $("#fb").innerHTML = `<div class="feedback bad">${urteil || "Die Ausgabe stimmt noch nicht."}</div>`;

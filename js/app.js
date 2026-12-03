@@ -15,6 +15,7 @@
   const passt = (item) => !item.nur || item.nur === niveau();
   const schritteFuer = (kap) => (kap.schritte || []).filter(passt);
   window.LernApp = { T, niveau, esc, passt };
+  const icon = Grafik.icon;
 
   function shuffle(a) {
     const b = a.slice();
@@ -59,7 +60,7 @@
       vorlesen(kopie.textContent);
     }
   });
-  const vorleseKnopf = () => `<button type="button" class="vorlesen" title="Vorlesen" aria-label="Vorlesen">🔊</button>`;
+  const vorleseKnopf = () => `<button type="button" class="vorlesen" title="Vorlesen" aria-label="Vorlesen">${icon("ton")}</button>`;
 
   function kopfzeile() {
     const el = document.getElementById("totalProgress");
@@ -101,7 +102,7 @@
       el.setAttribute("role", "alert");
       document.body.appendChild(el);
     }
-    el.innerHTML = `<span>⚠️ ${esc(text)}</span><button type="button" aria-label="Schliessen">✕</button>`;
+    el.innerHTML = `<span>${esc(text)}</span><button type="button" aria-label="Schliessen">${icon("kreuz")}</button>`;
     el.querySelector("button").onclick = () => el.remove();
     clearTimeout(meldung.t);
     meldung.t = setTimeout(() => el.remove(), 8000);
@@ -117,14 +118,16 @@
   function zeigeLogin() {
     if (S) { location.hash = "#/"; return; }
     app.innerHTML = `
-      <div class="login card">
-        <h1>Willkommen!</h1>
+      <div class="anmeldung">
+      <div class="anmeldung-bild">${["7-2", "8-1", "9-4", "8-3"].map((id) => Grafik.cover(kapitelById(id), true)).join("")}</div>
+      <div class="login">
+        <h1>Anmelden</h1>
         <p class="lead">Melde dich mit den zwei Codes von deiner Lehrperson an.</p>
         <form id="loginForm" autocomplete="off">
           <label>Klassencode <input name="klasse" required placeholder="z. B. 7K4PX" autocapitalize="characters"></label>
           <label>Dein persönlicher Code <input name="code" required placeholder="z. B. FUCHS-27" autocapitalize="characters"></label>
           <p class="error" id="loginError" role="alert"></p>
-          <button class="btn" type="submit">Los geht's</button>
+          <button class="btn" type="submit">Anmelden ${icon("rechts")}</button>
         </form>
         ${Store.modus === "demo" ? `<details class="demo-box">
           <summary>Nur ausprobieren (Demo)</summary>
@@ -134,8 +137,8 @@
             <button class="btn secondary" type="button" data-demo="TEST-E">Demo Niveau E</button>
           </div>
         </details>` : ""}
-        <p class="hint">Lehrperson? <a href="lehrer.html">Zur Lehrpersonen-Übersicht</a></p>
-      </div>`;
+        <p class="hint">Lehrperson? <a href="lehrer.html">Zum Bereich für Lehrpersonen</a></p>
+      </div></div>`;
     const err = document.getElementById("loginError");
     document.getElementById("loginForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -157,24 +160,36 @@
   /* ---------- Start: Bände ---------- */
   function zeigeStart(stufe) {
     const kapitel = KAPITEL.filter((k) => k.stufe === stufe);
+    // Vorschlag zum Weiterarbeiten: zuerst ein angefangenes, sonst das erste offene Kapitel
+    const offen = kapitel.filter((k) => k.schritte && k.schritte.length && kapitelProzent(k) < 100);
+    const weiter = offen.find((k) => kapitelProzent(k) > 0) || offen[0];
+    const schritt = weiter ? Math.max(0, schritteFuer(weiter).findIndex((s) => !schrittFertig(weiter, s))) : 0;
     app.innerHTML = `
-      <h1>Informatische Bildung</h1>
-      <p class="lead">${niveau() === "B" ? "Wähle ein Kapitel. Arbeite Schritt für Schritt." : "Wähle ein Kapitel und baue deine Kompetenzen Schritt für Schritt auf."}</p>
-      <div class="tabs" role="tablist">
-        ${[7, 8, 9].map((s) => `<a class="tab" role="tab" aria-selected="${s === stufe}" href="#/band/${s}">${s}. Klasse</a>`).join("")}
-      </div>
+      <nav class="tabs" aria-label="Klassenstufe">
+        ${[7, 8, 9].map((s) => `<a class="tab" aria-selected="${s === stufe}" ${s === stufe ? `aria-current="page"` : ""} href="#/band/${s}">${s}. Klasse</a>`).join("")}
+      </nav>
+      <section class="band-kopf band-${stufe}">
+        <div>
+          <h1>Informatische Bildung ${stufe}</h1>
+          <p class="lead">${niveau() === "B" ? "Wähle ein Kapitel. Arbeite Schritt für Schritt." : "Sechs Kapitel zu Medien, Informatik und Anwendungen. Arbeite sie der Reihe nach oder nach Auftrag deiner Lehrperson durch."}</p>
+        </div>
+        ${weiter ? `<div class="weiter-box">
+          <p>Kapitel ${weiter.stufe}.${weiter.nr}<strong>${esc(weiter.titel)}</strong></p>
+          <a class="btn" href="#/kapitel/${weiter.id}${kapitelProzent(weiter) ? `/${schritt}` : ""}">${kapitelProzent(weiter) ? "Weiterarbeiten" : "Kapitel öffnen"} ${icon("rechts")}</a>
+        </div>` : ""}
+      </section>
       <div class="grid">
         ${kapitel.map((k) => {
           const bereit = !!(k.schritte && k.schritte.length);
           const p = kapitelProzent(k);
-          return `<${bereit ? "a" : "div"} class="card topic-card ${bereit ? "" : "locked"}" ${bereit ? `href="#/kapitel/${k.id}"` : ""}>
-            <div class="topic-top"><span class="topic-icon" aria-hidden="true">${k.icon}</span><span class="kap-nr">Kapitel ${k.stufe}.${k.nr}</span></div>
+          return `<${bereit ? "a" : "div"} class="topic-card ${bereit ? "" : "locked"}" ${bereit ? `href="#/kapitel/${k.id}"` : ""}>
+            ${Grafik.cover(k)}
+            <span class="kap-nr">Kapitel ${k.stufe}.${k.nr}</span>
             <h3>${esc(k.titel)}</h3>
             <p>${esc(k.kurz)}</p>
-            <div class="chips">${k.bereiche.map((b) => `<span class="chip" title="${esc(BEREICHE[b])}">${b}</span>`).join("")}</div>
-            ${bereit
-              ? `<div class="bar" aria-hidden="true"><span style="width:${p}%"></span></div><span class="bar-label">${p}% erledigt</span>`
-              : `<span class="bar-label">In Vorbereitung</span>`}
+            <div class="stand">${bereit
+              ? `<div class="bar" aria-hidden="true"><span style="width:${p}%"></span></div><span class="bar-label">${p === 100 ? "Abgeschlossen" : p ? `${p} % erledigt` : "Noch nicht begonnen"}</span>`
+              : `<span class="bar-label">In Vorbereitung</span>`}</div>
           </${bereit ? "a" : "div"}>`;
         }).join("")}
       </div>`;
@@ -182,36 +197,47 @@
 
   /* ---------- Kapitel-Übersicht ---------- */
   const TYP_LABEL = { lesen: "Lernen", uebung: "Üben", quiz: "Quiz", auftrag: "Auftrag", python: "Programmieren", lernkontrolle: "Lernkontrolle" };
-  const TYP_ICON = { lesen: "📖", uebung: "🧩", quiz: "❓", auftrag: "🛠️", python: "🐍", lernkontrolle: "🎯" };
+  const TYP_ICON = { lesen: "buch", uebung: "uebung", quiz: "quiz", auftrag: "auftrag", python: "code", lernkontrolle: "ziel" };
+
+  const krumen = (kap, letzter) => `
+    <nav class="krumen" aria-label="Du bist hier">
+      <a href="#/band/${kap.stufe}">${kap.stufe}. Klasse</a>
+      ${letzter ? `<a href="#/kapitel/${kap.id}">${esc(kap.titel)}</a><span aria-current="page">${esc(letzter)}</span>` : `<span aria-current="page">${esc(kap.titel)}</span>`}
+    </nav>`;
 
   function zeigeKapitel(id) {
     const kap = kapitelById(id);
     if (!kap || !kap.schritte) { location.hash = "#/"; return; }
     const schritte = schritteFuer(kap);
     const naechster = schritte.findIndex((s) => !schrittFertig(kap, s));
-    app.innerHTML = `
-      <a class="back" href="#/band/${kap.stufe}">← Alle Kapitel</a>
-      <div class="kap-head">
-        <span class="topic-icon big" aria-hidden="true">${kap.icon}</span>
-        <div><span class="kap-nr">Kapitel ${kap.stufe}.${kap.nr}</span><h1>${esc(kap.titel)}</h1></div>
-      </div>
-      <div class="card ziele" data-vorlesen>
-        ${vorleseKnopf()}
-        <h3>${niveau() === "B" ? "Das lernst du:" : "Kompetenzen in diesem Kapitel"}</h3>
-        <ul>${(kap.kompetenzen || []).map((k) => `<li><span class="chip no-read">${esc(T(k.code))}</span> ${esc(T(k.text))}</li>`).join("")}</ul>
-      </div>
-      <h2>Schritte</h2>
-      <ol class="steps">
-        ${schritte.map((s, i) => `
-          <li><a class="step ${schrittFertig(kap, s) ? "done" : ""} ${i === naechster ? "next" : ""}" href="#/kapitel/${kap.id}/${i}">
-            <span class="step-icon" aria-hidden="true">${schrittFertig(kap, s) ? "✅" : TYP_ICON[s.typ]}</span>
-            <span class="step-text"><small>${TYP_LABEL[s.typ]}${s.nur === "E" ? " · Vertiefung E" : ""}</small>${esc(T(s.titel))}</span>
-            ${resultatText(kap, s)}
-          </a></li>`).join("")}
-      </ol>
-      <div class="actions">
-        <a class="btn" href="#/kapitel/${kap.id}/${naechster < 0 ? 0 : naechster}">${naechster < 0 ? "Nochmals ansehen" : naechster === 0 ? "Starten" : "Weitermachen"}</a>
-      </div>`;
+    app.innerHTML = `<div class="band-${kap.stufe}">
+      ${krumen(kap)}
+      <section class="kap-hero">
+        ${Grafik.cover(kap, true)}
+        <div class="kap-hero-text">
+          <span class="kap-nr">Kapitel ${kap.stufe}.${kap.nr}</span>
+          <h1>${esc(kap.titel)}</h1>
+          <p>${esc(kap.kurz)}</p>
+          <a class="btn" href="#/kapitel/${kap.id}/${naechster < 0 ? 0 : naechster}">${naechster < 0 ? "Nochmals ansehen" : naechster === 0 ? "Starten" : "Weiterarbeiten"} ${icon("rechts")}</a>
+        </div>
+      </section>
+      <div class="kap-spalten">
+        <section>
+          <h2>Inhalt</h2>
+          <ol class="steps">
+            ${schritte.map((s, i) => `
+              <li><a class="step ${i === naechster ? "next" : ""}" href="#/kapitel/${kap.id}/${i}">
+                <span class="step-nr">${i + 1}</span>
+                <span class="step-text">${esc(T(s.titel))}<small>${icon(TYP_ICON[s.typ])} ${TYP_LABEL[s.typ]}${s.nur === "E" ? ", Vertiefung" : ""}</small></span>
+                <span class="step-res">${resultatText(kap, s)}${schrittFertig(kap, s) ? `${icon("check")}<span class="sr-only">erledigt</span>` : ""}</span>
+              </a></li>`).join("")}
+          </ol>
+        </section>
+        <section class="ziele" data-vorlesen>
+          <div class="mit-ton"><h2>${niveau() === "B" ? "Das lernst du" : "Kompetenzen"}</h2>${vorleseKnopf()}</div>
+          <ul>${(kap.kompetenzen || []).map((k) => `<li>${esc(T(k.text))} <span class="chip no-read">${esc(T(k.code))}</span></li>`).join("")}</ul>
+        </section>
+      </div></div>`;
   }
 
   function resultatText(kap, s) {
@@ -229,20 +255,29 @@
     const s = schritte[idx];
     if (!s) { location.hash = `#/kapitel/${id}`; return; }
 
-    app.innerHTML = `
-      <a class="back" href="#/kapitel/${kap.id}">← ${esc(kap.titel)}</a>
-      <div class="progress-dots" aria-label="Schritt ${idx + 1} von ${schritte.length}">
-        ${schritte.map((x, i) => `<a href="#/kapitel/${kap.id}/${i}" class="dot ${i === idx ? "cur" : ""} ${schrittFertig(kap, x) ? "done" : ""}" title="${esc(T(x.titel))}"></a>`).join("")}
-      </div>
-      <span class="kap-nr">${TYP_ICON[s.typ]} ${TYP_LABEL[s.typ]} · Schritt ${idx + 1} von ${schritte.length}</span>
-      <h1>${esc(T(s.titel))}</h1>
-      <div id="schritt"></div>
-      <div class="actions nav">
-        ${idx > 0 ? `<a class="btn secondary" href="#/kapitel/${kap.id}/${idx - 1}">← Zurück</a>` : ""}
-        <span class="spacer"></span>
-        <a class="btn ${schrittFertig(kap, s) ? "" : "secondary"}" id="weiter" href="${idx + 1 < schritte.length ? `#/kapitel/${kap.id}/${idx + 1}` : `#/kapitel/${kap.id}`}">
-          ${idx + 1 < schritte.length ? "Weiter →" : "Kapitel abschliessen"}</a>
-      </div>`;
+    app.innerHTML = `<div class="band-${kap.stufe}">
+      ${krumen(kap, T(s.titel))}
+      <div class="schritt-layout">
+        <nav class="inhalt" aria-label="Schritte in diesem Kapitel">
+          <a class="inhalt-titel" href="#/kapitel/${kap.id}">${kap.stufe}.${kap.nr} ${esc(kap.titel)}</a>
+          <ol>${schritte.map((x, i) => `<li><a href="#/kapitel/${kap.id}/${i}" ${i === idx ? `aria-current="step"` : ""}>
+            <span>${schrittFertig(kap, x) ? `${icon("check")}<span class="sr-only">erledigt</span>` : i + 1}</span><span>${esc(T(x.titel))}</span></a></li>`).join("")}</ol>
+        </nav>
+        <article>
+          <div class="schritt-leiste" aria-hidden="true">
+            ${schritte.map((x, i) => `<a tabindex="-1" href="#/kapitel/${kap.id}/${i}" class="${i === idx ? "cur" : schrittFertig(kap, x) ? "done" : ""}"></a>`).join("")}
+          </div>
+          <div class="schritt-typ">${icon(TYP_ICON[s.typ])} ${TYP_LABEL[s.typ]}, Schritt ${idx + 1} von ${schritte.length}</div>
+          <h1>${esc(T(s.titel))}</h1>
+          <div id="schritt"></div>
+          <div class="actions nav">
+            ${idx > 0 ? `<a class="btn secondary" href="#/kapitel/${kap.id}/${idx - 1}">${icon("links")} Zurück</a>` : ""}
+            <span class="spacer"></span>
+            <a class="btn ${schrittFertig(kap, s) ? "" : "secondary"}" id="weiter" href="${idx + 1 < schritte.length ? `#/kapitel/${kap.id}/${idx + 1}` : `#/kapitel/${kap.id}`}">
+              ${idx + 1 < schritte.length ? `Weiter ${icon("rechts")}` : "Kapitel abschliessen"}</a>
+          </div>
+        </article>
+      </div></div>`;
 
     const box = document.getElementById("schritt");
     const fertig = (daten = {}) => speichern(kap, s, Object.assign({ fertig: true }, daten)).then(() => {
@@ -270,7 +305,7 @@
         ${k.nur === "E" ? `<span class="chip no-read">Vertiefung</span>` : ""}
         ${k.titel ? `<h3>${esc(T(k.titel))}</h3>` : ""}
         <div class="text">${T(k.text)}</div>
-        ${k.merke ? `<div class="merke"><strong>Merke:</strong> ${T(k.merke)}</div>` : ""}
+        ${k.merke ? `<div class="merke"><strong>Merke</strong> ${T(k.merke)}</div>` : ""}
       </div>`).join("")}</div>`;
     fertig();
   }
@@ -288,20 +323,20 @@
           ${vorleseKnopf()}
           <div class="quiz-head no-read"><span>Frage ${nr + 1} von ${fragen.length}</span><span>${punkte} richtig</span></div>
           <p class="question">${T(q.frage)}</p>
-          ${q.tipp && niveau() === "B" ? `<details class="tipp no-read"><summary>💡 Tipp anzeigen</summary>${T(q.tipp)}</details>` : ""}
-          <div class="options">${optionen.map((o, i) => `<button type="button" class="option" data-i="${i}">${o.text}</button>`).join("")}</div>
+          ${q.tipp && niveau() === "B" ? `<details class="tipp no-read"><summary>Tipp anzeigen</summary>${T(q.tipp)}</details>` : ""}
+          <div class="options">${optionen.map((o, i) => `<button type="button" class="option" data-i="${i}"><span>${o.text}</span></button>`).join("")}</div>
           <div id="fb"></div>
         </div>`;
       box.querySelectorAll(".option").forEach((b) => b.onclick = () => {
         const o = optionen[b.dataset.i];
         box.querySelectorAll(".option").forEach((x, i) => {
           x.disabled = true;
-          if (optionen[i].ok) x.classList.add("correct");
+          if (optionen[i].ok) { x.classList.add("correct"); x.insertAdjacentHTML("beforeend", icon("check")); }
         });
-        if (o.ok) punkte++; else { b.classList.add("wrong"); falsch.push(q); }
+        if (o.ok) punkte++; else { b.classList.add("wrong"); b.insertAdjacentHTML("beforeend", icon("kreuz")); falsch.push(q); }
         box.querySelector("#fb").innerHTML = `
           <div class="feedback ${o.ok ? "ok" : "bad"}" role="status">
-            <strong>${o.ok ? "Richtig! 🎉" : "Leider falsch."}</strong> ${T(q.erklaerung) || ""}
+            <strong>${o.ok ? "Richtig." : "Das stimmt nicht."}</strong> ${T(q.erklaerung) || ""}
           </div>
           <div class="actions"><button class="btn" type="button" id="next">${nr + 1 < fragen.length ? "Nächste Frage" : "Resultat anzeigen"}</button></div>`;
         box.querySelector("#next").onclick = () => { nr++; nr < fragen.length ? frage() : resultat(); };
@@ -317,7 +352,7 @@
         <div class="card result">
           <p>Du hast</p>
           <div class="score">${punkte} / ${fragen.length}</div>
-          <p>${anteil >= 0.8 ? "Super gemacht! 🌟" : anteil >= 0.5 ? "Gut! Schau dir die Fehler nochmals an." : "Lies den Lernteil nochmals und versuche es dann wieder."}</p>
+          <p>${anteil >= 0.8 ? "Sehr gut, das sitzt." : anteil >= 0.5 ? "Gut! Schau dir die Fehler nochmals an." : "Lies den Lernteil nochmals und versuche es dann wieder."}</p>
           <div class="actions center">
             ${falsch.length ? `<button class="btn secondary" type="button" id="fehler">Fehler wiederholen</button>` : ""}
             <button class="btn secondary" type="button" id="neu">Ganzes Quiz nochmals</button>
@@ -353,14 +388,14 @@
     const abgabe = s.abgabe ? await Store.meineAbgabe(kap.id, s.id) : null;
     box.innerHTML = `
       <div class="card" data-vorlesen>${vorleseKnopf()}${T(s.text)}</div>
-      ${s.datei ? `<div class="card datei"><span aria-hidden="true">📎</span><div><strong>Übungsdatei</strong><br><a href="${esc(s.datei.href)}" download>${esc(s.datei.name)} herunterladen</a></div></div>` : ""}
+      ${s.datei ? `<div class="card datei">${icon("datei")}<div><strong>Übungsdatei</strong><br><a href="${esc(s.datei.href)}" download>${esc(s.datei.name)} herunterladen</a></div></div>` : ""}
       ${s.schritte ? `<div class="card anleitung" data-vorlesen>${vorleseKnopf()}<h3>Anleitung</h3><ol>${T(s.schritte).map((x) => `<li>${x}</li>`).join("")}</ol></div>` : ""}
       ${liste.length ? `<div class="card"><h3>Checkliste</h3><ul class="checklist">${liste.map((x, i) => `
         <li><label><input type="checkbox" data-i="${i}" ${haken[i] ? "checked" : ""}> <span>${x}</span></label></li>`).join("")}</ul></div>` : ""}
       ${s.abgabe ? `<div class="card abgabe">
         <h3>Abgabe</h3>
         <p>${T(s.abgabe.text) || "Lade deine fertige Datei hoch. Deine Lehrperson sieht sie dann."}</p>
-        <p id="abgabeStatus">${abgabe ? `✅ Abgegeben: <strong>${esc(abgabe.name)}</strong> (${new Date(abgabe.zeit).toLocaleString("de-CH")})` : "Noch nichts abgegeben."}</p>
+        <p id="abgabeStatus">${abgabe ? `${icon("check")} Abgegeben: <strong>${esc(abgabe.name)}</strong> (${new Date(abgabe.zeit).toLocaleString("de-CH")})` : "Noch nichts abgegeben."}</p>
         <div class="tool-row"><input type="file" id="datei" accept="${esc(s.abgabe.accept || "")}"><button class="btn" type="button" id="hochladen">${abgabe ? "Neue Version abgeben" : "Abgeben"}</button></div>
         <p class="error" id="abgabeFehler" role="alert"></p>
       </div>` : ""}`;
@@ -387,7 +422,7 @@
         knopf.disabled = true;
         await Store.abgeben(kap.id, s.id, f);
         F = await Store.fortschritt();
-        box.querySelector("#abgabeStatus").innerHTML = `✅ Abgegeben: <strong>${esc(f.name)}</strong> (gerade eben)`;
+        box.querySelector("#abgabeStatus").innerHTML = `${icon("check")} Abgegeben: <strong>${esc(f.name)}</strong> (gerade eben)`;
         const w = document.getElementById("weiter");
         if (w) w.classList.remove("secondary");
       } catch (x) { fehler.textContent = x.message; }
@@ -406,13 +441,13 @@
   function renderLernkontrolle(box, { kap, schritt: s, fertig }) {
     const alt = (F[kap.id] && F[kap.id].schritte[s.id] && F[kap.id].schritte[s.id].selbst) || {};
     const saetze = s.ichKann.filter(passt);
-    const stufen = [["😟", "noch nicht"], ["🙂", "mit Hilfe"], ["😎", "sicher"]];
+    const stufen = [["gesicht0", "noch nicht"], ["gesicht1", "mit Hilfe"], ["gesicht2", "sicher"]];
     box.innerHTML = `
       <div class="card" data-vorlesen>${vorleseKnopf()}<p>${niveau() === "B" ? "Wie gut kannst du das? Klicke ehrlich an." : "Schätze ein, wie sicher du diese Kompetenzen beherrschst."}</p></div>
       <div class="card"><ul class="ichkann">${saetze.map((x, i) => `
         <li><span>${T(x.text)}${x.nur === "E" ? ` <span class="chip">E</span>` : ""}</span>
           <span class="smileys" role="radiogroup" aria-label="Einschätzung">${stufen.map(([e, l], w) => `
-            <button type="button" role="radio" aria-checked="${alt[i] === w}" data-i="${i}" data-w="${w}" title="${l}"><span aria-hidden="true">${e}</span><small>${l}</small></button>`).join("")}</span>
+            <button type="button" role="radio" aria-checked="${alt[i] === w}" data-i="${i}" data-w="${w}" title="${l}">${icon(e)}<small>${l}</small></button>`).join("")}</span>
         </li>`).join("")}</ul></div>
       <p class="hint" id="lkHint"></p>`;
     const werte = Object.assign({}, alt);

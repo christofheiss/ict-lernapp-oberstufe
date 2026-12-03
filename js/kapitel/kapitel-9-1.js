@@ -99,8 +99,8 @@
       {
         id: "python", typ: "python", titel: { B: "Python ausprobieren", E: "Python-Aufgaben" },
         intro: {
-          B: `<p>Ändere den Code. Ersetze die Lücken <code>___</code>. Klicke dann auf <strong>▶ Ausführen</strong> und danach auf <strong>✓ Prüfen</strong>.</p>`,
-          E: `<p>Löse die Aufgaben. Mit <strong>▶ Ausführen</strong> testest du deinen Code, mit <strong>✓ Prüfen</strong> wird er kontrolliert.</p>`,
+          B: `<p>Ändere den Code. Ersetze die Lücken <code>___</code>. Klicke dann auf <strong>Ausführen</strong> und danach auf <strong>Prüfen</strong>.</p>`,
+          E: `<p>Löse die Aufgaben. Mit <strong>Ausführen</strong> testest du deinen Code, mit <strong>Prüfen</strong> wird er kontrolliert.</p>`,
         },
         aufgaben: [
           // ---------- B ----------
@@ -125,14 +125,14 @@
             tipp: `Ändere nur die Zahl 3 in die Zahl 5.`,
             pruefe: (out) => { const z = zeilen(out); return (z.length === 5 && z.every((x) => x === "Python ist cool!")) || `Der Satz kommt ${z.length}-mal. Er soll 5-mal kommen.`; } },
           { id: "b5", nur: "B", titel: "Zählen",
-            text: `<p>Dieses Programm zählt. Klicke zuerst auf <strong>▶ Ausführen</strong> und schau, was passiert.</p><p>Ändere es dann so, dass es von <strong>1 bis 10</strong> zählt.</p>`,
+            text: `<p>Dieses Programm zählt. Klicke zuerst auf <strong>Ausführen</strong> und schau, was passiert.</p><p>Ändere es dann so, dass es von <strong>1 bis 10</strong> zählt.</p>`,
             start: `for zahl in range(1, 4):\n    print(zahl)`,
             tipp: `range(1, 4) zählt 1, 2, 3. Es hört <strong>vor</strong> der 4 auf. Für 1 bis 10 brauchst du range(1, 11).`,
             pruefe: (out) => zeilen(out).join(",") === "1,2,3,4,5,6,7,8,9,10" || "Es sollen die Zahlen 1 bis 10 untereinander stehen." },
           { id: "b6", nur: "B", titel: "Wenn … dann",
             text: `<p>Das Programm entscheidet: Ist es heiss oder kalt?</p>
                    <p>1. Ersetze <code>___</code> durch einen Satz, z. B. <code>Es ist heiss!</code></p>
-                   <p>2. Klicke auf <strong>▶ Ausführen</strong>. Ändere dann die 30 in eine 10 und führe es nochmals aus. Was passiert?</p>`,
+                   <p>2. Klicke auf <strong>Ausführen</strong>. Ändere dann die 30 in eine 10 und führe es nochmals aus. Was passiert?</p>`,
             start: `temperatur = 30\nif temperatur > 25:\n    print("___")\nelse:\n    print("Nimm eine Jacke mit.")`,
             tipp: `Schreibe deinen Satz zwischen die Anführungszeichen: <code>print("Es ist heiss!")</code>`,
             pruefe: (out, code) => (/\bif\b/.test(code) && /\belse\b/.test(code) && out.trim() !== "") || "Lass if und else im Programm stehen.",
